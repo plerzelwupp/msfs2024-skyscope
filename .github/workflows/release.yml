@@ -1,0 +1,97 @@
+# Baut Skyscope als fertiges Programm fuer Windows, macOS und Linux.
+# Neue Version veroeffentlichen:  git tag v1.0.1  &&  git push origin v1.0.1
+# Nur testweise bauen (ohne Release): unter Actions "Run workflow".
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: Skyscope-windows.exe
+          - os: macos-latest
+            asset: Skyscope-macos.zip
+          - os: ubuntu-22.04        # aeltere glibc, laeuft damit auf mehr Linux-Systemen
+            asset: Skyscope-linux.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: PyInstaller installieren
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Programm bauen
+        run: python tools/build_exe.py
+
+      - name: Kurztest (Server startet, Seite und Suche antworten)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then BIN=dist/Skyscope.exe; else BIN=dist/Skyscope; fi
+          "$BIN" --port 8799 --no-browser &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8799/ >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8799/ | grep -q Skyscope
+          curl -sf "http://127.0.0.1:8799/api/search?q=EDDF" | grep -q Frankfurt
+          echo "Kurztest ok"
+
+      - name: Verpacken
+        shell: bash
+        run: |
+          mkdir -p out
+          case "$RUNNER_OS" in
+            Windows) cp dist/Skyscope.exe "out/${{ matrix.asset }}" ;;
+            macOS)   ditto -c -k --keepParent dist/Skyscope "out/${{ matrix.asset }}" ;;
+            Linux)   tar czf "out/${{ matrix.asset }}" -C dist Skyscope ;;
+          esac
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: out/${{ matrix.asset }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          **Download for your system / Download für dein System:**
+
+          | System | File / Datei |
+          |---|---|
+          | Windows 10/11 | `Skyscope-windows.exe` |
+          | macOS (Apple Silicon) | `Skyscope-macos.zip` |
+          | Linux (x86-64) | `Skyscope-linux.tar.gz` |
+
+          Start it, and your browser opens Skyscope at http://localhost:8765. Keep the console window open while you use it.
+          Starten, dann öffnet sich der Browser mit Skyscope auf http://localhost:8765. Das Konsolenfenster offen lassen.
+
+          The programs are not signed: Windows may show "Windows protected your PC" → **More info → Run anyway**; on macOS use **right-click → Open** the first time.
+          Die Programme sind nicht signiert: Windows zeigt eventuell „Der Computer wurde durch Windows geschützt“ → **Weitere Informationen → Trotzdem ausführen**; unter macOS beim ersten Mal **Rechtsklick → Öffnen**.
+
+          Not for navigation. / Nicht für die Flugnavigation.
+          EOF
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "Skyscope $GITHUB_REF_NAME" --notes-file notes.md

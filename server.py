@@ -5,12 +5,16 @@
 - reicht Abrufe an adsb.fi (Ausweich: adsb.lol), aviationweather.gov, hexdb.io und planespotters.net weiter,
   weil diese Dienste keine direkten Browser-Abrufe (CORS) erlauben
 
-Start:  python server.py      ->  http://localhost:8765
+Start:  python server.py      ->  http://localhost:8765  (oeffnet den Browser selbst)
+        python server.py --port 9000 --no-browser
 """
+import argparse
 import json
 import re
 import os
+import sys
 import threading
+import webbrowser
 import math
 import time
 import unicodedata
@@ -21,7 +25,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PORT = 8765
-BASE = Path(__file__).parent
+# Als fertiges Programm (PyInstaller) liegen Seite und Daten im entpackten Programmordner
+BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
 ROOT = BASE / "public"
 UA = "Skyscope-Dashboard/2.0"
 # planespotters.net liefert Fotos nur mit Kontaktadresse (E-Mail oder URL).
@@ -287,6 +292,50 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    # Unter Windows erlaubt SO_REUSEADDR zwei Server auf demselben Port - dort stattdessen exklusiv binden
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self):
+        if sys.platform == "win32":
+            import socket
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+    def handle_error(self, request, client_address):
+        # Browser bricht Abrufe beim Zoomen oder Schliessen ab - kein Grund fuer eine Fehlermeldung
+        if isinstance(sys.exc_info()[1], (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Skyscope - Live-Luftlagekarte")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("SKYSCOPE_PORT", PORT)), help="Port (Standard 8765)")
+    ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 macht Skyscope im ganzen lokalen Netz erreichbar (ohne Passwort)")
+    ap.add_argument("--no-browser", action="store_true", help="Browser nicht automatisch oeffnen")
+    args = ap.parse_args()
+    url = f"http://localhost:{args.port}"
+    try:
+        httpd = Server((args.host, args.port), Handler)
+    except OSError:
+        print(f"Port {args.port} ist belegt - laeuft Skyscope schon? Dann einfach {url} oeffnen.")
+        print("Sonst einen anderen Port waehlen, z. B.:  --port 8766")
+        if not args.no_browser:
+            webbrowser.open(url)
+        if getattr(sys, "frozen", False):
+            input("Enter druecken zum Schliessen ...")
+        return
+    print(f"Skyscope laeuft auf {url}  ({len(AIRPORTS)} Flughaefen geladen)")
+    print("Dieses Fenster offen lassen. Beenden: Strg+C oder Fenster schliessen.")
+    if not args.no_browser:
+        threading.Timer(0.8, webbrowser.open, (url,)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("Skyscope beendet.")
+
+
 if __name__ == "__main__":
-    print(f"Skyscope laeuft auf http://localhost:{PORT}  ({len(AIRPORTS)} Flughaefen geladen, Strg+C beendet)")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    main()
