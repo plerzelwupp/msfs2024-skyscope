@@ -1,93 +1,112 @@
 # Skyscope
 
-**Live-Luftlagekarte für den Schreibtisch: Flugzeuge, Flughafenwetter (METAR/TAF), Regenradar und Flughafeninfos auf einer frei zoombaren Karte, weltweit und mit kostenlosen Datenquellen.**
+**A live aviation map for your desk: aircraft, airport weather (METAR/TAF), rain radar and airport details on one pannable, zoomable map. It works worldwide and uses only free data sources.**
 
-> *English summary:* Skyscope is a small hobby web app that shows live aircraft (ADS-B), airport weather (METAR/TAF), rain radar and airport details on a pannable map. It runs locally with Python 3 (no extra packages) and uses only free public data sources. German UI.
+English · **[Deutsch](README.de.md)**
 
-![Suche](screenshots/01-suche.jpg)
+![Search](screenshots/01-suche.jpg)
 
-## Worum es geht
+## What this is
 
-Skyscope ist ein **Hobbyprojekt**. Angefangen hat es mit der Idee, eines dieser runden ADS-B-Displays für den Schreibtisch nachzubauen. Daraus wurde eine Web-App, die im Browser läuft.
+Skyscope is a **hobby project**. It started as an idea to rebuild one of those round ADS-B desk displays and turned into a web app that runs in the browser.
 
-Ja, es gibt Flightradar24, ADS-B Exchange, tar1090, Windy und viele andere, und die können mehr. Skyscope will keine davon ersetzen. Es ist ein Spielplatz, der Flugzeuge, Wetter und Flughafen auf **einer** ruhigen, aufgeräumten Oberfläche zeigt, ohne Werbung, ohne Konto und ohne API-Schlüssel.
+Yes, Flightradar24, ADS-B Exchange, tar1090, Windy and many others exist, and they do more. Skyscope doesn't try to replace any of them. It's a playground that shows aircraft, weather and airports on **one** calm, uncluttered screen, with no ads, no account and no API keys.
 
-**Nicht für die Flugnavigation oder Flugplanung verwenden.** Alle Daten kommen ohne Gewähr von Dritten, können verzögert, lückenhaft oder falsch sein.
+The user interface is currently in **German**. Most of it is self-explanatory (codes, numbers, map), and translations are welcome.
 
-## Was es kann
+**Not for navigation or flight planning.** All data comes from third parties without any guarantee and may be delayed, incomplete or wrong.
 
-**Karte**
-- Kartenansicht über den ganzen Bildschirm, mit Maus und Touch verschiebbar und zoombar
-- Sechs Grundkarten: Esri Grau (Standard), OpenStreetMap, OpenStreetMap Deutschland, OpenTopoMap, Esri Topografie und Satellit
-- Helles und dunkles Design oder automatisch nach Systemeinstellung; farbige Karten werden im dunklen Design abgedunkelt
-- Ebenen einzeln schaltbar: Flugzeuge, Flughäfen & METAR, Regenradar, Nachtseite (wo gerade Nacht ist)
-- Einheiten umschaltbar: kt · ft oder km/h · m
+## Features
 
-**Flugzeuge (live)**
-- Positionen alle 7 Sekunden, dazwischen flüssig weitergerechnet
-- Symbole nach Flughöhe eingefärbt, mit Legende
-- Klick auf ein Flugzeug zeigt Rufzeichen, Typ, Kennzeichen, Höhe, Geschwindigkeit, Steigrate, Kurs und Squawk
-- Strecke (Start → Ziel) mit Fortschrittsbalken und Restdistanz, laut Routendatenbank
-- Flugspur und Höhenprofil seit Beobachtungsbeginn
-- Foto des Flugzeugs mit Bildnachweis (planespotters.net)
-- „Folgen“ hält das Flugzeug in der Bildmitte
+**Map**
+- Full-screen map with mouse and touch pan and zoom
+- Six base maps: Esri Gray (default), OpenStreetMap, OpenStreetMap Germany, OpenTopoMap, Esri Topographic and Satellite
+- Light and dark theme, or automatic from the system setting; colored maps are dimmed in dark mode
+- Layers can be toggled one by one: aircraft, airports & METAR, rain radar, night side (where it is currently night)
+- Units: kt · ft or km/h · m
 
-**Flughäfen**
-- Rund 48.000 Flughäfen weltweit; je nach Zoom werden große, mittlere oder auch kleine Plätze gezeigt
-- Punkte in den Farben der Flugwetterkategorie aus dem aktuellen METAR (VFR, MVFR, IFR, LIFR)
-- Suche nach Name, Stadt, IATA- oder ICAO-Code, auch mit Umlauten („köln“, „münchen“), und nach Flügen im Kartenausschnitt
-- Favoriten (★) und zuletzt benutzte Flughäfen als Schnellwahl
-- Knopf „Flughafen in meiner Nähe“ (Standort des Browsers)
-- Klick auf den Flughafennamen zentriert die Karte wieder
+**Aircraft (live)**
+- Positions every 7 seconds, smoothly extrapolated in between
+- Icons colored by altitude, with legend
+- Click an aircraft for callsign, type, registration, altitude, speed, vertical rate, track and squawk
+- Route (origin → destination) with progress bar and remaining distance, from a route database
+- Flight trail and altitude profile since you started watching
+- Aircraft photo with photographer credit (planespotters.net)
+- "Follow" keeps the aircraft centered
 
-**Panel zum Flughafen**
-- **Übersicht:** METAR übersetzt (Wind, Sicht, Temperatur/Taupunkt, QNH, Wolken, Wetter) plus Rohtext; Pistenliste mit Gegen- und Seitenwindanteil und hervorgehobener bester Piste; Pisten maßstäblich auf der Karte; Funkfrequenzen
-- **Wetter:** aktuelles Wetter, Stundenvorschau und 5-Tage-Ausblick (Modellwerte)
-- **TAF:** Vorhersage als Tabelle (TEMPO, BECMG, PROB) plus Rohtext
-- **Verkehr:** An- und Abflüge sowie Flugzeuge am Boden im Umkreis von 20 NM, dazu die vermutlich aktive Piste, abgeleitet aus den Kursen anfliegender Flugzeuge
+**Airports**
+- About 48,000 airports worldwide; large, medium or small ones are shown depending on zoom
+- Dots colored by flight category from the current METAR (VFR, MVFR, IFR, LIFR)
+- Search by name, city, IATA or ICAO code, including umlauts, plus flights in the visible map area
+- Favorites (★) and recently used airports as quick buttons
+- "Airport near me" button (uses the browser's location)
+- Clicking the airport name re-centers the map
 
-**Regenradar**
-- Die letzten zwei Stunden in 10-Minuten-Schritten, mit Zeitleiste und Abspielknopf
+**Airport panel**
+- **Overview:** decoded METAR (wind, visibility, temperature/dew point, QNH, clouds, weather) plus raw text; runway list with headwind and crosswind components, best runway highlighted; runways drawn to scale on the map; radio frequencies
+- **Weather:** current conditions, hourly preview and 5-day outlook (model data)
+- **TAF:** forecast as a table (TEMPO, BECMG, PROB) plus raw text
+- **Traffic:** arrivals, departures and aircraft on the ground within 20 NM, plus the likely active runway, inferred from the tracks of arriving aircraft
 
-**Bedienung**
-- Tastenkürzel: `/` Suche · `Esc` schließen · `F` Flugzeug folgen · `R` Regenradar an/aus
-- Alle Einstellungen bleiben im Browser gespeichert (localStorage), es gibt kein Konto
-- Auch auf dem Tablet und Handy bedienbar; das Panel klappt dann nach unten
+**Rain radar**
+- The last two hours in 10-minute steps, with timeline and play button
+
+**Controls**
+- Keyboard: `/` search · `Esc` close · `F` follow aircraft · `R` rain radar on/off
+- All settings are stored in the browser (localStorage); there is no account
+- Works on tablets and phones too; the panel moves to the bottom
 
 ## Screenshots
 
 | | |
 |---|---|
-| ![Flughafen im hellen Design](screenshots/02-flughafen-hell.jpg) | ![Verkehr am Flughafen](screenshots/03-verkehr.jpg) |
-| ![TAF](screenshots/04-taf.jpg) | ![Regenradar](screenshots/05-regenradar.jpg) |
-| ![Flugzeug mit Foto und Strecke](screenshots/06-flugzeug.jpg) | |
+| ![Airport in light theme](screenshots/02-flughafen-hell.jpg) | ![Traffic at the airport](screenshots/03-verkehr.jpg) |
+| ![TAF](screenshots/04-taf.jpg) | ![Rain radar](screenshots/05-regenradar.jpg) |
+| ![Aircraft with photo and route](screenshots/06-flugzeug.jpg) | |
 
 ## Installation
 
-### Voraussetzungen
+There are two ways: the **ready-made program**, which needs nothing installed, or running it **with Python**.
 
-- **Python 3.9 oder neuer.** Es braucht keine Zusatzpakete und kein `pip install`.
-- Ein aktueller Browser (Chrome, Edge, Firefox, Safari)
-- Internetverbindung, denn alle Live-Daten kommen aus dem Netz
+### Option A: Ready-made program (no Python needed)
 
-### Windows
+1. Download the file for your system from **[Releases](https://github.com/plerzelwupp/skyscope/releases/latest)**:
 
-1. Python installieren: <https://www.python.org/downloads/>. Im Installer unbedingt **„Add python.exe to PATH“** anhaken.
-2. Skyscope herunterladen: auf GitHub **Code → Download ZIP**, entpacken, zum Beispiel nach `C:\Skyscope`.
-   Oder mit Git:
+   | System | File |
+   |---|---|
+   | Windows 10/11 | `Skyscope-windows.exe` |
+   | macOS (Apple Silicon) | `Skyscope-macos.zip` |
+   | Linux (x86-64) | `Skyscope-linux.tar.gz` |
+
+2. Start it:
+   - **Windows:** double-click `Skyscope-windows.exe`. On first start, Windows may show "Windows protected your PC" because the program is not signed. Click **More info → Run anyway**.
+   - **macOS:** unzip it. The first time, **right-click `Skyscope` → Open → Open**, because the program is not notarized by Apple. A Terminal window opens.
+   - **Linux:** run `tar xzf Skyscope-linux.tar.gz`, then `./Skyscope`.
+3. Your browser opens Skyscope automatically. If it doesn't, go to <http://localhost:8765>.
+
+Keep the console window open while you use Skyscope; closing it stops Skyscope.
+
+The program bundles Python, the web page and the airport data. That's why it's about 15 MB and takes a second or two to start after a double-click.
+
+### Option B: With Python
+
+You need **Python 3.9 or newer**. No extra packages and no `pip install`.
+
+**Windows**
+
+1. Install Python from <https://www.python.org/downloads/>. In the installer, be sure to tick **"Add python.exe to PATH"**.
+2. Get Skyscope: on GitHub, click **Code → Download ZIP** and unpack it. Or use Git:
    ```powershell
    git clone https://github.com/plerzelwupp/skyscope.git
    ```
-3. Im Ordner eine Eingabeaufforderung oder PowerShell öffnen. Im Explorer geht das so: in die Adresszeile `powershell` tippen und Enter drücken.
-4. Starten:
+3. Open PowerShell in that folder. In Explorer, type `powershell` into the address bar and press Enter.
+4. Start it:
    ```powershell
    python server.py
    ```
-5. Im Browser öffnen: <http://localhost:8765>
+   Your browser opens <http://localhost:8765>. Stop it with `Ctrl+C`.
 
-Beenden mit `Strg+C` im Konsolenfenster.
-
-### macOS / Linux
+**macOS / Linux**
 
 ```bash
 git clone https://github.com/plerzelwupp/skyscope.git
@@ -95,129 +114,142 @@ cd skyscope
 python3 server.py
 ```
 
-Dann <http://localhost:8765> öffnen.
+**Updating** (with Git): run `git pull` in the folder and restart Skyscope.
 
-### Wichtig
+### Start options
 
-- **Die Datei `public/index.html` nicht direkt per Doppelklick öffnen.** Die Seite braucht den kleinen Server, weil mehrere Datenquellen keine direkten Browser-Abfragen erlauben (CORS). Wer es trotzdem tut, bekommt einen Hinweis angezeigt.
-- Der Server lauscht nur auf `127.0.0.1`, ist also von anderen Geräten im Netz aus nicht erreichbar. Wer das will, kann in `server.py` die letzte Zeile auf `("0.0.0.0", PORT)` ändern. Dann ist Skyscope für **alle im lokalen Netz** offen, ohne Passwort.
-- Ist der Port 8765 belegt, in `server.py` den Wert `PORT = 8765` ändern.
+These work for both options, including the ready-made program (e.g. `Skyscope-windows.exe --port 9000`):
 
-### Fotos aktivieren (optional)
+| Option | Effect |
+|---|---|
+| `--port 9000` | use another port instead of 8765 (also via the environment variable `SKYSCOPE_PORT`) |
+| `--no-browser` | don't open the browser automatically |
+| `--host 0.0.0.0` | make Skyscope reachable from your whole local network, e.g. for a tablet. **No password**, so only use this on your own network. |
 
-planespotters.net liefert Fotos nur, wenn jede Anfrage eine Kontaktadresse enthält. Jede Person trägt ihre eigene ein: rechts oben **Einstellungen**, oder im Flugzeug-Panel **Kontakt hinterlegen**. Dort eine E-Mail-Adresse oder Webadresse speichern.
+### Good to know
 
-Die Adresse bleibt im eigenen Browser gespeichert. Sie geht nur an den lokalen Server und von dort im User-Agent an planespotters.net. Sie steht nicht in den Projektdateien.
+- **Don't open `public/index.html` directly by double-clicking it.** The page needs the small server, because several data sources don't allow direct browser requests (CORS). If you do it anyway, the page shows a hint.
+- If Skyscope is already running, a second start says "port is in use" and simply opens the browser.
 
-Wer den Server für mehrere Personen mit einer festen Adresse betreiben will, kann stattdessen die Umgebungsvariable `SKYSCOPE_PHOTO_CONTACT` setzen; die Angabe aus den Einstellungen hat Vorrang:
+### Enable photos (optional)
+
+planespotters.net only serves photos if every request includes a contact address. Each user enters their own: top right **Einstellungen** (Settings), or **Kontakt hinterlegen** in the aircraft panel. Save an email address or website there.
+
+The address stays stored in your own browser. It only goes to the local server, and from there in the User-Agent to planespotters.net. It is never written to the project files.
+
+If you run the server for several people with one fixed address, you can set the environment variable `SKYSCOPE_PHOTO_CONTACT` instead. The address from the settings takes precedence.
 
 ```powershell
 setx SKYSCOPE_PHOTO_CONTACT "mail@example.com"
 ```
 
-Unter macOS/Linux: `export SKYSCOPE_PHOTO_CONTACT="mail@example.com"`. Nach `setx` muss die Konsole neu geöffnet werden.
+On macOS/Linux, use `export SKYSCOPE_PHOTO_CONTACT="mail@example.com"`. After `setx`, open a new console.
 
-### Flughafendaten aktualisieren (optional)
+### Update the airport data (optional)
 
-Die Flughafenliste liegt fertig in `data/`. Für einen neuen Stand von OurAirports:
+The airport list ships ready-made in `data/`. To get a newer snapshot from OurAirports:
 
-1. Die CSV-Dateien `airports.csv`, `runways.csv`, `airport-frequencies.csv` und `countries.csv` von <https://davidmegginson.github.io/ourairports-data/> in einen Ordner laden, zum Beispiel `oa/`.
-2. Umwandeln:
+1. Download `airports.csv`, `runways.csv`, `airport-frequencies.csv` and `countries.csv` from <https://davidmegginson.github.io/ourairports-data/> into a folder, e.g. `oa/`.
+2. Convert them:
    ```powershell
    python tools/build_airports.py oa data
    ```
-3. Server neu starten.
+3. Restart Skyscope.
 
-### Wenn etwas nicht geht
+### Troubleshooting
 
-| Problem | Ursache und Lösung |
+| Problem | Cause and fix |
 |---|---|
-| `python` wird nicht gefunden | Python ist nicht im PATH. Neu installieren mit „Add to PATH“, oder unter Windows `py server.py` versuchen. |
-| `Address already in use` | Skyscope läuft schon, oder ein anderes Programm nutzt Port 8765. |
-| Keine Flugzeuge | Die Ebene „Flugzeuge“ ist aus, oder adsb.fi drosselt kurz (HTTP 429). Skyscope wartet dann und versucht es erneut. Weit herausgezoomt werden nur Flugzeuge im Umkreis von 250 NM um die Kartenmitte geladen. |
-| Kein Foto | Kontaktadresse fehlt (siehe oben), oder planespotters.net hat kein Foto zu diesem Flugzeug. |
-| „Keine Streckendaten“ | Die Routendatenbank kennt das Rufzeichen nicht; das ist bei Privat-, Fracht- und Sonderflügen häufig. |
-| Alte Ansicht nach einem Update | Seite mit `Strg+F5` neu laden. |
+| `python` is not found | Python isn't on the PATH. Reinstall with "Add to PATH", or on Windows try `py server.py`. |
+| "Port 8765 is in use" | Skyscope is already running (just open <http://localhost:8765>), or another program uses the port. Use `--port 8766`. |
+| Windows or your antivirus warns about the program | The ready-made program is not signed, and programs built with PyInstaller are sometimes falsely flagged. To be safe, use option B with Python; the source code is all here. |
+| No aircraft | The aircraft layer is off, or adsb.fi is briefly throttling (HTTP 429); Skyscope waits and retries. When zoomed far out, only aircraft within 250 NM of the map center are loaded. |
+| No photo | The contact address is missing (see above), or planespotters.net has no photo of that aircraft. |
+| "Keine Streckendaten" (no route data) | The route database doesn't know the callsign; common for private, cargo and special flights. |
+| Old view after an update | Reload the page with `Ctrl+F5`. |
 
-## Aufbau
+## Project layout
 
 ```
-server.py               kleiner Python-Server (nur Standardbibliothek)
-public/index.html       die komplette Web-App (HTML, CSS, JavaScript in einer Datei)
-data/airports.json      Flughafenliste (aus OurAirports erzeugt)
-data/details.json       Pisten und Frequenzen je Flughafen
-data/countries.json     Ländernamen
-tools/build_airports.py wandelt die OurAirports-CSVs in die JSON-Dateien um
-screenshots/            Bilder für diese Seite
+server.py               small Python server (standard library only)
+public/index.html       the whole web app (HTML, CSS and JavaScript in one file)
+data/airports.json      airport list (generated from OurAirports)
+data/details.json       runways and frequencies per airport
+data/countries.json     country names
+tools/build_airports.py converts the OurAirports CSVs into the JSON files
+.github/workflows/      builds the ready-made program for Windows, macOS and Linux
+screenshots/            images for this page
 ```
 
-Die Oberfläche nutzt [Leaflet](https://leafletjs.com) für die Karte. Es gibt kein Build-System und kein Framework.
+The UI uses [Leaflet](https://leafletjs.com) for the map. There is no build system and no framework. [GitHub Actions](.github/workflows/release.yml) builds the ready-made program with [PyInstaller](https://pyinstaller.org) for every new version.
 
-## Schnittstellen
+## Interfaces
 
-### Interne Schnittstellen (server.py)
+### Internal API (server.py)
 
-Der Server liefert `public/` aus und beantwortet unter `/api/…` Anfragen der Seite. Flughafendaten kommen aus der lokalen Liste. Alles andere reicht er an die Quellen weiter, mit Zwischenspeicher. Bei einem Fehler der Quelle liefert er lieber leicht veraltete Daten als gar keine.
+The server serves `public/` and answers requests from the page under `/api/…`. Airport data comes from the local list. Everything else is passed on to the sources, with a cache. If a source fails, the server prefers slightly stale data over an error.
 
-| Endpunkt | Parameter | Quelle | Zwischenspeicher |
+| Endpoint | Parameters | Source | Cache |
 |---|---|---|---|
-| `/api/search` | `q` (Text, Code) | lokal | – |
-| `/api/apt` | `id` (ICAO, IATA oder OurAirports-Ident) | lokal, mit Pisten und Frequenzen | – |
-| `/api/airports` | `bbox=s,w,n,e`, `maxtype` (0 groß, 1 mittel, 2 klein) | lokal | – |
-| `/api/nearest` | `lat`, `lon` | lokal | – |
-| `/api/metar` | `ids` (bis 20 ICAO-Codes, kommagetrennt) | aviationweather.gov | 2 min |
+| `/api/search` | `q` (text or code) | local | – |
+| `/api/apt` | `id` (ICAO, IATA or OurAirports ident) | local, with runways and frequencies | – |
+| `/api/airports` | `bbox=s,w,n,e`, `maxtype` (0 large, 1 medium, 2 small) | local | – |
+| `/api/nearest` | `lat`, `lon` | local | – |
+| `/api/metar` | `ids` (up to 20 ICAO codes, comma-separated) | aviationweather.gov | 2 min |
 | `/api/metarbox` | `bbox=s,w,n,e` | aviationweather.gov | 5 min |
 | `/api/taf` | `ids` | aviationweather.gov | 10 min |
-| `/api/adsb` | `lat`, `lon`, `dist` (NM, 10–250, gerundet) | adsb.fi, Ausweichquelle adsb.lol | 5 s |
-| `/api/route` | `cs` (Rufzeichen) | hexdb.io | 24 h |
-| `/api/photo` | `hex` (ICAO-24-Bit-Adresse), Header `X-Photo-Contact` | planespotters.net | 24 h |
+| `/api/adsb` | `lat`, `lon`, `dist` (NM, 10–250, rounded) | adsb.fi, fallback adsb.lol | 5 s |
+| `/api/route` | `cs` (callsign) | hexdb.io | 24 h |
+| `/api/photo` | `hex` (ICAO 24-bit address), header `X-Photo-Contact` | planespotters.net | 24 h |
 
-Positionen und Radius werden gerundet, damit kleine Kartenbewegungen dieselbe Abfrage nutzen. Abfragen an adsb.fi laufen nacheinander mit mindestens 1,1 s Abstand. Antwortet eine Quelle mit HTTP 429, wird sie 20 s lang nicht mehr gefragt.
+Positions and radius are rounded so that small map movements share the same request. Requests to adsb.fi run one at a time, at least 1.1 s apart. If a source answers with HTTP 429, it isn't asked again for 20 s.
 
-### Externe Datenquellen
+### External data sources
 
-Alle Quellen sind ohne API-Schlüssel nutzbar. Ihre Bedingungen gelten unabhängig von der Lizenz dieses Projekts, und sie können sich jederzeit ändern. Stand: Dezember 2026.
+All sources work without an API key. Their terms apply independently of this project's license and may change at any time. As of December 2026.
 
-| Quelle | Wofür | Abruf | Bedingungen und Lizenz (Kurzfassung) |
+| Source | Used for | Access | Terms and license (summary) |
 |---|---|---|---|
-| [adsb.fi](https://github.com/adsbfi/opendata) Open Data API | Flugzeugpositionen | über den Server | Nur für **private, nicht-kommerzielle** Nutzung. Quellenangabe mit Link auf adsb.fi Pflicht. Daten dürfen nicht weiterverkauft oder lizenziert werden. Höchstens 1 Abfrage pro Sekunde. Ohne Gewähr. |
-| [adsb.lol](https://www.adsb.lol) API | Ausweichquelle für Positionen | über den Server | Daten unter **ODbL 1.0**. Grenzen dynamisch (bei Tests 500 Abfragen/Tag). Ein Schlüssel für Feeder ist angekündigt. |
-| [aviationweather.gov](https://aviationweather.gov/data/api/) (NOAA/NWS) | METAR, TAF | über den Server | Öffentliche Daten einer US-Behörde. Höchstens 100 Abfragen pro Minute, eigener User-Agent empfohlen. |
-| [Open-Meteo](https://open-meteo.com/en/terms) | Wetter, Stunden- und Tagesvorschau | direkt aus dem Browser | Frei für **nicht-kommerzielle** Nutzung (unter 10.000 Abfragen/Tag). Daten unter **CC BY 4.0**, Quellenangabe Pflicht. |
-| [RainViewer](https://www.rainviewer.com/api.html) | Regenradar | direkt aus dem Browser | Frei für private, Bildungs- und kleine Community-Projekte. Quellenangabe mit Link Pflicht. Höchstens Zoomstufe 7 und 100 Abfragen pro Minute und IP. Die Radardaten stammen von nationalen Wetterdiensten. |
-| [hexdb.io](https://hexdb.io) | Strecke zum Rufzeichen | über den Server | Für private Nutzung ohne Anmeldung. Bitte zwischenspeichern, Daten ändern sich höchstens täglich. |
-| [planespotters.net](https://www.planespotters.net) | Flugzeugfotos | über den Server (Abfrage), Bild direkt | Fotos sind **urheberrechtlich geschützt** (Fotograf). Name des Fotografen und Link zum Foto müssen angezeigt werden; Skyscope tut das unter jedem Bild. Kontaktadresse im User-Agent nötig. Bilder nicht speichern oder weiterverbreiten. |
-| [OurAirports](https://ourairports.com/data/) | Flughäfen, Pisten, Frequenzen | lokal in `data/` | **Public Domain**. |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Grundkarte | direkt aus dem Browser | Daten unter **ODbL**, Quellenangabe Pflicht. Kacheln nach der [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/): kein Massenabruf, kein Vorladen. |
-| [openstreetmap.de](https://www.openstreetmap.de) | Grundkarte (deutscher Stil) | direkt aus dem Browser | wie OpenStreetMap; Kacheln vom FOSSGIS e.V. |
-| [OpenTopoMap](https://opentopomap.org/about) | Topografische Karte | direkt aus dem Browser | Kartenbild **CC-BY-SA 3.0**, Daten OpenStreetMap (ODbL) und SRTM. |
-| [Esri](https://www.esri.com/en-us/legal/terms/web-site-service) | Grau, Topografie, Satellit | direkt aus dem Browser | Nutzung nach den Esri-Nutzungsbedingungen mit Quellenangabe (Esri und Datenpartner). Für kommerzielle Nutzung die Esri-Bedingungen prüfen. |
+| [adsb.fi](https://github.com/adsbfi/opendata) Open Data API | aircraft positions | via the server | **Personal, non-commercial** use only. Credit with a link to adsb.fi is required. Data may not be resold or licensed. At most 1 request per second. No warranty. |
+| [adsb.lol](https://www.adsb.lol) API | fallback for positions | via the server | Data under **ODbL 1.0**. Limits are dynamic (500 requests/day in tests). A key for feeders has been announced. |
+| [aviationweather.gov](https://aviationweather.gov/data/api/) (NOAA/NWS) | METAR, TAF | via the server | Public US government data. At most 100 requests per minute; a custom User-Agent is recommended. |
+| [Open-Meteo](https://open-meteo.com/en/terms) | weather, hourly and daily forecast | directly from the browser | Free for **non-commercial** use (under 10,000 requests/day). Data under **CC BY 4.0**; credit required. |
+| [RainViewer](https://www.rainviewer.com/api.html) | rain radar | directly from the browser | Free for personal, educational and small community projects. Credit with a link is required. Max zoom 7 and 100 requests per minute per IP. Radar data comes from national weather services. |
+| [hexdb.io](https://hexdb.io) | route for a callsign | via the server | Free for personal use without sign-up. Please cache; data changes at most daily. |
+| [planespotters.net](https://www.planespotters.net) | aircraft photos | via the server (lookup), image directly | Photos are **copyrighted** by their photographers. Photographer name and link to the photo must be shown; Skyscope shows both under every image. A contact address in the User-Agent is required. Don't store or redistribute the images. |
+| [OurAirports](https://ourairports.com/data/) | airports, runways, frequencies | local in `data/` | **Public domain**. |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | base map | directly from the browser | Data under **ODbL**; credit required. Tiles per the [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/): no bulk downloading, no prefetching. |
+| [openstreetmap.de](https://www.openstreetmap.de) | base map (German style) | directly from the browser | as OpenStreetMap; tiles hosted by FOSSGIS e.V. |
+| [OpenTopoMap](https://opentopomap.org/about) | topographic map | directly from the browser | Map style **CC-BY-SA 3.0**; data from OpenStreetMap (ODbL) and SRTM. |
+| [Esri](https://www.esri.com/en-us/legal/terms/web-site-service) | gray, topographic, satellite | directly from the browser | Use under Esri's terms of use, with credit to Esri and its data partners. Check Esri's terms before any commercial use. |
 
-Die Quellenangaben stehen unten rechts auf der Karte, je nach gewählter Karte. Wer Skyscope weiterentwickelt oder öffentlich betreibt, muss sie sichtbar lassen.
+The credits appear at the bottom right of the map, depending on the chosen map. If you develop Skyscope further or run it publicly, they must stay visible.
 
-### Eingebundene Bibliotheken und Schriften
+### Bundled libraries and fonts
 
-| Was | Lizenz | Geladen von |
+| What | License | Loaded from |
 |---|---|---|
 | [Leaflet](https://leafletjs.com) 1.9.4 | BSD-2-Clause | cdnjs (Cloudflare) |
 | [Inter](https://rsms.me/inter/) | SIL Open Font License 1.1 | Google Fonts |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | SIL Open Font License 1.1 | Google Fonts |
+| Python (only inside the ready-made program) | PSF License | bundled |
+| [PyInstaller](https://pyinstaller.org) (builds the ready-made program) | GPL 2.0 with an exception for the bootloader; the generated programs may be distributed freely | build time only |
 
-## Was ein öffentlicher Betrieb bedeuten würde
+## Running it publicly
 
-Skyscope ist für den Betrieb auf dem eigenen Rechner gedacht. Soll daraus eine öffentlich erreichbare Website werden, ändert sich einiges:
+Skyscope is meant to run on your own computer. Turning it into a public website changes things:
 
-- **adsb.fi** erlaubt nur private, nicht-kommerzielle Nutzung, und alle Besucher teilen sich das Limit von 1 Abfrage pro Sekunde. Für mehr muss man adsb.fi anfragen.
-- **Open-Meteo**, **RainViewer** und die **OSM-Kacheln** haben Grenzen für die Menge; bei vielen Nutzern braucht es eigene Zugänge oder Kachelserver.
-- Die Schriften kommen von Google Fonts und die Bibliothek von cdnjs. Für eine Website in der EU sollte man beides **selbst ausliefern**: Beim Laden von Google-Servern wird die IP-Adresse der Besucher übertragen (DSGVO).
-- Es bräuchte ein Impressum und eine Datenschutzerklärung.
+- **adsb.fi** only allows personal, non-commercial use, and all visitors share the limit of 1 request per second. For more, ask adsb.fi.
+- **Open-Meteo**, **RainViewer** and the **OSM tiles** have volume limits; with many users you'd need your own access or tile server.
+- The fonts come from Google Fonts and the library from cdnjs. For a website in the EU you should **serve both yourself**, because loading from Google's servers sends visitors' IP addresses to Google (GDPR).
+- In Germany, you'd also need an imprint (Impressum) and a privacy policy.
 
-## Lizenz
+## License
 
-Der Code dieses Projekts steht unter der [MIT-Lizenz](LICENSE).
+The code of this project is under the [MIT License](LICENSE).
 
-Für die Daten, Karten und Fotos gelten die Bedingungen der jeweiligen Quellen (siehe oben), nicht die MIT-Lizenz.
+Data, maps and photos are subject to the terms of their respective sources (see above), not to the MIT License.
 
-## Danke
+## Thanks
 
-An alle, die ADS-B-Empfänger betreiben und ihre Daten mit adsb.fi und adsb.lol teilen, an die Fotografen von planespotters.net, an OurAirports, OpenStreetMap, OpenTopoMap, Open-Meteo, RainViewer, hexdb.io und die NOAA.
+To everyone who runs an ADS-B receiver and shares their data with adsb.fi and adsb.lol, to the photographers at planespotters.net, and to OurAirports, OpenStreetMap, OpenTopoMap, Open-Meteo, RainViewer, hexdb.io and NOAA.
