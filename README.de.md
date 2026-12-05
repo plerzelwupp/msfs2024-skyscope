@@ -84,7 +84,7 @@ Es gibt zwei Wege: das **fertige Programm**, für das nichts installiert werden 
 
 Das Konsolenfenster muss offen bleiben, solange Skyscope läuft. Schließt du es, ist Skyscope beendet.
 
-Das Programm enthält Python, die Seite und die Flughafendaten. Es ist deshalb etwa 15 MB groß und braucht nach einem Doppelklick ein bis zwei Sekunden zum Start.
+Das Programm enthält Python, die Seite und die Flughafendaten. Es ist deshalb je nach System 10–22 MB groß und braucht nach einem Doppelklick ein bis zwei Sekunden zum Start.
 
 ### Weg B: Mit Python
 

@@ -86,7 +86,7 @@ There are two ways: the **ready-made program**, which needs nothing installed, o
 
 Keep the console window open while you use Skyscope; closing it stops Skyscope.
 
-The program bundles Python, the web page and the airport data. That's why it's about 15 MB and takes a second or two to start after a double-click.
+The program bundles Python, the web page and the airport data. That's why it's 10–22 MB, depending on the system, and takes a second or two to start after a double-click.
 
 ### Option B: With Python
 
