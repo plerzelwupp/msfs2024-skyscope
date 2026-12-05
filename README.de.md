@@ -1,10 +1,10 @@
 # Skyscope
 
+![Skyscope – Live-Flugverkehr, Wetter und Flughäfen auf einer Karte](screenshots/banner.webp)
+
 **Live-Luftlagekarte für den Schreibtisch: Flugzeuge, Flughafenwetter (METAR/TAF), Regenradar und Flughafeninfos auf einer frei zoombaren Karte, weltweit und mit kostenlosen Datenquellen.**
 
 **[English](README.md)** · Deutsch
-
-![Suche](screenshots/01-suche.jpg)
 
 ## Worum es geht
 
@@ -60,7 +60,7 @@ Ja, es gibt Flightradar24, ADS-B Exchange, tar1090, Windy und viele andere, und 
 |---|---|
 | ![Flughafen im hellen Design](screenshots/02-flughafen-hell.jpg) | ![Verkehr am Flughafen](screenshots/03-verkehr.jpg) |
 | ![TAF](screenshots/04-taf.jpg) | ![Regenradar](screenshots/05-regenradar.jpg) |
-| ![Flugzeug mit Foto und Strecke](screenshots/06-flugzeug.jpg) | |
+| ![Flugzeug mit Foto und Strecke](screenshots/06-flugzeug.jpg) | ![Suche](screenshots/01-suche.jpg) |
 
 ## Installation
 

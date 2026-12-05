@@ -1,10 +1,10 @@
 # Skyscope
 
+![Skyscope – live air traffic, weather and airports on one map](screenshots/banner.webp)
+
 **A live aviation map for your desk: aircraft, airport weather (METAR/TAF), rain radar and airport details on one pannable, zoomable map. It works worldwide and uses only free data sources.**
 
 English · **[Deutsch](README.de.md)**
-
-![Search](screenshots/01-suche.jpg)
 
 ## What this is
 
@@ -62,7 +62,7 @@ The user interface is currently in **German**. Most of it is self-explanatory (c
 |---|---|
 | ![Airport in light theme](screenshots/02-flughafen-hell.jpg) | ![Traffic at the airport](screenshots/03-verkehr.jpg) |
 | ![TAF](screenshots/04-taf.jpg) | ![Rain radar](screenshots/05-regenradar.jpg) |
-| ![Aircraft with photo and route](screenshots/06-flugzeug.jpg) | |
+| ![Aircraft with photo and route](screenshots/06-flugzeug.jpg) | ![Search](screenshots/01-suche.jpg) |
 
 ## Installation
 
