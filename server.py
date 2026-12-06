@@ -5,8 +5,10 @@
 - reicht Abrufe an adsb.fi (Ausweich: adsb.lol), aviationweather.gov, hexdb.io und planespotters.net weiter,
   weil diese Dienste keine direkten Browser-Abrufe (CORS) erlauben
 
+- zeigt auf Wunsch das eigene Flugzeug aus MSFS 2020/2024 (SimConnect, nur Windows, siehe simlink.py)
+
 Start:  python server.py      ->  http://localhost:8765  (oeffnet den Browser selbst)
-        python server.py --port 9000 --no-browser
+        python server.py --port 9000 --no-browser --no-sim
 """
 import argparse
 import json
@@ -24,6 +26,8 @@ import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from simlink import SimLink
+
 PORT = 8765
 # Als fertiges Programm (PyInstaller) liegen Seite und Daten im entpackten Programmordner
 BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
@@ -34,6 +38,7 @@ UA = "Skyscope-Dashboard/2.0"
 #   setx SKYSCOPE_PHOTO_CONTACT "mail@example.com"
 PHOTO_CONTACT = os.environ.get("SKYSCOPE_PHOTO_CONTACT", "").strip()
 CACHE: dict[str, tuple[float, int, bytes]] = {}
+SIM: SimLink | None = None  # Verbindung zum Flugsimulator, wird in main() gestartet
 
 # ---------- Flughafenliste ----------
 # [ident, icao, iata, name, stadt, land, typ(0 gross,1 mittel,2 klein), lat, lon, elev_ft, linienverkehr, stichwoerter]
@@ -247,6 +252,8 @@ class Handler(SimpleHTTPRequestHandler):
             if name == "airports":
                 s, w, n, e = (float(x) for x in q["bbox"].split(","))
                 return self.json(in_bbox(s, w, n, e, int(q.get("maxtype", 1))))
+            if name == "sim":
+                return self.json(SIM.state() if SIM else {"status": "off"})
             if name == "nearest":
                 lat, lon = float(q["lat"]), float(q["lon"])
                 best = min((a for a in AIRPORTS if a[6] <= 1), key=lambda a: dist_km(lat, lon, a[7], a[8]))
@@ -315,7 +322,9 @@ def main():
     ap.add_argument("--port", type=int, default=int(os.environ.get("SKYSCOPE_PORT", PORT)), help="Port (Standard 8765)")
     ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 macht Skyscope im ganzen lokalen Netz erreichbar (ohne Passwort)")
     ap.add_argument("--no-browser", action="store_true", help="Browser nicht automatisch oeffnen")
+    ap.add_argument("--no-sim", action="store_true", help="keine Verbindung zum Flugsimulator (SimConnect) aufbauen")
     args = ap.parse_args()
+    global SIM
     url = f"http://localhost:{args.port}"
     try:
         httpd = Server((args.host, args.port), Handler)
@@ -331,6 +340,12 @@ def main():
     print(f"Skyscope is running at {url}  ({len(AIRPORTS)} airports loaded)")
     print("Keep this window open. Quit: Ctrl+C or close the window.")
     print("(Dieses Fenster offen lassen. Beenden: Strg+C oder Fenster schliessen.)")
+    if not args.no_sim:
+        SIM = SimLink()
+        if SIM.status != "unsupported" and not SIM.demo:
+            from simlink import find_dll
+            dll = find_dll()
+            print(f"MSFS: using {dll}" if dll else "MSFS: SimConnect.dll not found - own aircraft not available (see README)")
     if not args.no_browser:
         threading.Timer(0.8, webbrowser.open, (url,)).start()
     try:

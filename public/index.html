@@ -149,6 +149,7 @@ td:first-child,th:first-child{text-align:left}
 .ac{transition:none}
 .ac svg{display:block;overflow:visible}
 .ac.sel svg path{stroke:var(--sel);stroke-width:2.2}
+.simac svg{filter:drop-shadow(0 0 4px #ff2d78aa) drop-shadow(0 1px 2px #0008)}
 .lbl{font:600 11px Inter,sans-serif;white-space:nowrap;color:var(--ink);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg)}
 .leaflet-container{font-family:Inter,sans-serif;background:var(--bg)}
 .leaflet-control-attribution{font-size:10px;background:var(--panel)!important;color:var(--mute)!important}
@@ -219,6 +220,14 @@ td:first-child,th:first-child{text-align:left}
       <div class="tab" id="t-tr"><div id="trBody" class="k">Lade …</div></div>
     </section>
 
+    <section id="simPanel" hidden>
+      <button class="back" id="simBack">← <span id="simBackTo">Zurück</span></button>
+      <div class="ph"><div><h1>Mein Flugzeug</h1><div class="codes" id="simTitle"></div><div class="k">Microsoft Flight Simulator · SimConnect</div></div></div>
+      <div class="grid" id="simGrid" style="margin-top:14px"></div>
+      <div class="box" id="simNear"></div>
+      <div class="btnrow"><button id="simFollow" aria-pressed="false">Folgen (M)</button></div>
+    </section>
+
     <section id="acPanel" hidden>
       <button class="back" id="backBtn">← <span id="backTo">Zurück</span></button>
       <div class="photo" id="acPhoto">Kein Foto</div>
@@ -236,6 +245,7 @@ td:first-child,th:first-child{text-align:left}
   <div class="k lt">Ebenen</div>
   <button class="ltog" id="ltog" aria-expanded="false"><i></i>Ebenen</button>
   <button data-l="planes" aria-pressed="true"><i></i>Flugzeuge</button>
+  <button data-l="sim" aria-pressed="true" id="simLayerBtn" hidden title="Zeigt dein Flugzeug aus MSFS 2020/2024 (SimConnect)"><i></i><span>Mein Flugzeug<small id="simState">nicht verbunden</small></span></button>
   <button data-l="apts" aria-pressed="true"><i></i>Flughäfen & METAR</button>
   <button data-l="rain" aria-pressed="false"><i></i>Regenradar</button>
   <button data-l="night" aria-pressed="false" title="Dunkelt die Gebiete der Erde ab, in denen gerade Nacht ist"><i></i><span>Nachtseite<small>wo gerade Nacht ist</small></span></button>
@@ -333,6 +343,12 @@ const EN = {
   'Leichter Regen':'Light rain', 'Regen':'Rain', 'Starker Regen':'Heavy rain', 'Gefrierender Regen':'Freezing rain',
   'Leichter Schneefall':'Light snow', 'Schneefall':'Snow', 'Starker Schneefall':'Heavy snow', 'Schneegriesel':'Snow grains',
   'Regenschauer':'Rain showers', 'Heftige Schauer':'Heavy showers', 'Schneeschauer':'Snow showers', 'Gewitter':'Thunderstorm', 'Gewitter mit Hagel':'Thunderstorm with hail',
+  // Eigenes Flugzeug (MSFS)
+  'Mein Flugzeug':'My aircraft', 'nicht verbunden':'not connected', 'verbunden':'connected', 'kein Flug aktiv':'no active flight',
+  'SimConnect.dll fehlt':'SimConnect.dll missing', 'MSFS nicht gestartet':'MSFS not running',
+  'Zeigt dein Flugzeug aus MSFS 2020/2024 (SimConnect)':'Shows your aircraft from MSFS 2020/2024 (SimConnect)',
+  'Über Grund':'Above ground', 'Folgen (M)':'Follow (M)', 'Nächster Flughafen':'Nearest airport', 'Öffnen':'Open',
+  'MSFS verbunden – dein Flugzeug ist auf der Karte.':'MSFS connected – your aircraft is on the map.', 'Kein Flugzeug aus MSFS':'No aircraft from MSFS',
   // Regenradar, Ebenen, Suche, Einstellungen
   ' aktuell':' latest', 'nicht verfügbar':'unavailable', 'Flughöhe':'Altitude', ' (Skala in ft)':' (scale in ft)',
   'im Kartenbereich':'in map view', 'Nichts gefunden. Versuche Stadt, Name, IATA (FRA) oder ICAO (EDDF).':'Nothing found. Try a city, name, IATA (FRA) or ICAO (EDDF).',
@@ -365,7 +381,7 @@ function distNM(a,b,c,d){ const h = Math.sin((c-a)*rad/2)**2 + Math.cos(a*rad)*M
 // ---------- Zustand ----------
 const S = {
   apt:null, metar:null, wind:null, ac:new Map(), fetched:0, sel:null, follow:false,
-  layers: store.get('layers',{planes:true,apts:true,rain:false,night:false}),
+  layers: {sim:true, ...store.get('layers',{planes:true,apts:true,rain:false,night:false})}, simFollow:false,
   metric: store.get('metric',false),
   themeMode: store.get('themeMode', store.get('theme','auto')), theme:'light',
   favs: store.get('favs',['EDDF']), recent: store.get('recent',[]),
@@ -412,7 +428,7 @@ function setThemeMode(m){ S.themeMode = m; store.set('themeMode',m);
 sysDark.addEventListener('change', () => { if(S.themeMode==='auto') setThemeMode('auto'); });
 document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => setThemeMode(b.dataset.th));
 setThemeMode(S.themeMode);
-const nightL = L.layerGroup(), aptL = L.layerGroup(), rwyL = L.layerGroup().addTo(map), trailL = L.layerGroup().addTo(map), planeL = L.layerGroup(), rainL = L.layerGroup();
+const nightL = L.layerGroup(), aptL = L.layerGroup(), rwyL = L.layerGroup().addTo(map), trailL = L.layerGroup().addTo(map), planeL = L.layerGroup(), rainL = L.layerGroup(), simL = L.layerGroup();
 
 // ---------- Flugzeuge ----------
 const altCol = a => { if(a==='ground') return '#8c9aa3'; if(a==null) return '#8c9aa3'; const f = Math.min(1, Math.max(0, a/40000)); return `hsl(${28+f*252} ${f<.3?90:78}% ${f<.3?50:50}%)`; };
@@ -474,7 +490,7 @@ setInterval(loadAdsb, 7000); setInterval(tickPlanes, 1000);
 function selectAc(hex){
   const prev = S.sel; S.sel = hex; S.follow = false; $('followBtn').setAttribute('aria-pressed','false');
   [prev,hex].forEach(h => { const a = S.ac.get(h); if(a?._m){ a._m._k = ''; drawPlane(a); } });
-  $('aptPanel').hidden = true; $('acPanel').hidden = false; $('panel').classList.remove('min');
+  $('aptPanel').hidden = true; $('simPanel').hidden = true; $('acPanel').hidden = false; $('panel').classList.remove('min');
   $('backTo').textContent = S.apt ? tx('Zurück zu {c}',{c:S.apt.icao||S.apt.id}) : tx('Zurück');
   const a = S.ac.get(hex); if(!a) return;
   $('acPhoto').textContent = tx('Lade Foto …'); $('acCredit').textContent = ''; $('acRoute').innerHTML = '';
@@ -536,6 +552,7 @@ async function selectApt(id, fly=true){
   let a; try{ a = await api('/api/apt?id='+encodeURIComponent(id)); }catch(e){ toast(e.message); return; }
   S.apt = a; S.metar = null; S.wind = null; store.set('apt', a.id);
   if(S.sel) deselect();
+  closeSim();
   S.recent = [a.icao||a.id, ...S.recent.filter(x => x!==(a.icao||a.id))].slice(0,6); store.set('recent',S.recent); renderChips();
   if(fly) flyToVisible(L.latLng(a.lat,a.lon), a.type===0?10:12, .8);
   $('aName').textContent = a.name;
@@ -772,7 +789,7 @@ function drawNight(){
 setInterval(() => { if(S.layers.night) drawNight(); }, 5*60000);
 
 // ---------- Ebenen ----------
-const LAY = {planes:planeL, apts:aptL, rain:rainL, night:nightL};
+const LAY = {planes:planeL, apts:aptL, rain:rainL, night:nightL, sim:simL};
 function applyLayer(k){
   const on = S.layers[k]; document.querySelector(`[data-l=${k}]`).setAttribute('aria-pressed', on);
   on ? LAY[k].addTo(map) : map.removeLayer(LAY[k]);
@@ -780,6 +797,7 @@ function applyLayer(k){
   if(k==='apts' && on) loadAirports();
   if(k==='rain'){ $('rainbar').classList.toggle('on', on); if(on && !frames.length) loadRain(); if(!on) stop(); }
   if(k==='night' && on) drawNight();
+  if(k==='sim'){ if(on) pollSim(); else { S.simFollow = false; $('simFollow').setAttribute('aria-pressed','false'); } }
 }
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const k = b.dataset.l; S.layers[k] = !S.layers[k]; store.set('layers',S.layers); applyLayer(k); });
 Object.keys(LAY).forEach(applyLayer);
@@ -790,7 +808,54 @@ setUnits();
 
 $('ltog').onclick = () => { const o = document.querySelector('.layers').classList.toggle('open'); $('ltog').setAttribute('aria-expanded', o); };
 let mt; map.on('moveend', () => { clearTimeout(mt); mt = setTimeout(() => { loadAirports(); loadAdsb(true); tickPlanes(); }, 400); });
-map.on('dragstart', () => { if(S.follow){ S.follow = false; $('followBtn').setAttribute('aria-pressed','false'); } });
+map.on('dragstart', () => { if(S.follow){ S.follow = false; $('followBtn').setAttribute('aria-pressed','false'); } if(S.simFollow) setSimFollow(false); });
+
+// ---------- Eigenes Flugzeug aus MSFS (SimConnect über den lokalen Server) ----------
+const SIMCOL = '#ff2d78';
+let simM = null, simTrail = [], simLine = null, simSeen = false, simNear = null, simNearAt = 0, simLast = null;
+function simIcon(trk){ return L.divIcon({className:'ac simac', iconSize:[32,32], html:`<div style="transform:rotate(${trk||0}deg);width:32px;height:32px"><svg width="32" height="32" viewBox="0 0 24 24"><path d="${shape}" fill="${SIMCOL}" stroke="#fff" stroke-width="1.3"/></svg></div>`}); }
+function simStateText(st, ac){
+  return st==='connected' ? (ac ? tx('verbunden') : tx('kein Flug aktiv')) : st==='nodll' ? tx('SimConnect.dll fehlt') : st==='offline' ? tx('MSFS nicht gestartet') : tx('nicht verbunden'); }
+async function pollSim(){
+  if(!S.layers.sim) return;
+  let j; try{ j = await api('/api/sim'); }catch{ return; }
+  if(j.status==='unsupported' || j.status==='off'){ $('simLayerBtn').hidden = true; return; }
+  $('simLayerBtn').hidden = false; $('simState').textContent = simStateText(j.status, j.ac);
+  const a = j.ac; simLast = a || null;
+  if(!a){ if(simM){ simL.removeLayer(simM); simM = null; } if(!$('simPanel').hidden) renderSim(); return; }
+  const p = [a.lat, a.lon];
+  if(!simM){ simM = L.marker(p,{icon:simIcon(a.trk),keyboard:false,zIndexOffset:3000}).addTo(simL);
+    simM.bindTooltip('MSFS',{permanent:true,direction:'right',offset:[14,0],className:'lbl'}); simM.on('click', openSim); simM._r = Math.round(a.trk); }
+  else{ simM.setLatLng(p); if(Math.round(a.trk)!==simM._r){ simM.setIcon(simIcon(a.trk)); simM._r = Math.round(a.trk); } }
+  const last = simTrail.at(-1);
+  if(!last || distNM(last[0],last[1],a.lat,a.lon) > 0.05){ simTrail.push(p); if(simTrail.length>3000) simTrail.shift(); }
+  if(simLine) simLine.setLatLngs(simTrail); else simLine = L.polyline(simTrail,{color:SIMCOL,weight:3,opacity:.8,interactive:false}).addTo(simL);
+  if(!simSeen){ simSeen = true; toast(tx('MSFS verbunden – dein Flugzeug ist auf der Karte.')); flyToVisible(L.latLng(p), Math.max(map.getZoom(), 9), .8); }
+  else if(S.simFollow) map.panTo(p,{animate:false});
+  if(Date.now()-simNearAt > 20000){ simNearAt = Date.now(); api(`/api/nearest?lat=${a.lat}&lon=${a.lon}`).then(n => { simNear = n; if(!$('simPanel').hidden) renderSim(); }).catch(()=>{}); }
+  if(!$('simPanel').hidden) renderSim();
+}
+function renderSim(){
+  const a = simLast;
+  if(!a){ $('simTitle').textContent = ''; $('simGrid').innerHTML = `<div class="k" style="grid-column:1/-1">${tx('Kein Flugzeug aus MSFS')} · ${esc($('simState').textContent)}</div>`; $('simNear').innerHTML = ''; return; }
+  $('simTitle').textContent = a.title || '';
+  const cells = [[tx('Höhe'),alt(a.alt)],[tx('Über Grund'),a.gnd ? tx('Boden') : alt(Math.max(0,a.agl))],['IAS',spd(a.ias)],['GS',spd(a.gs)],[tx('Kurs'),pad3(Math.round(a.trk)%360)+'°'],[tx('Steigrate'),S.metric?fmt(a.vs*0.00508)+' m/s':fmt(a.vs)+' ft/min']];
+  $('simGrid').innerHTML = cells.map(([k,v]) => `<div><div class="k">${esc(k)}</div><div class="v" style="font-size:17px">${esc(v)}</div></div>`).join('');
+  if(simNear){ const n = simNear, d = distNM(a.lat,a.lon,n.lat,n.lon), b = (Math.atan2(Math.sin((n.lon-a.lon)*rad)*Math.cos(n.lat*rad), Math.cos(a.lat*rad)*Math.sin(n.lat*rad)-Math.sin(a.lat*rad)*Math.cos(n.lat*rad)*Math.cos((n.lon-a.lon)*rad))/rad+360)%360;
+    $('simNear').innerHTML = `<div class="k">${tx('Nächster Flughafen')}</div><div style="display:flex;align-items:center;gap:10px;margin-top:4px"><div style="flex:1;min-width:0"><b>${esc(n.icao||n.id)}</b> ${esc(n.name)}<div class="k">${S.metric?fmt(d*1.852)+' km':d.toFixed(d<10?1:0)+' NM'} · ${pad3(Math.round(b)%360)}°</div></div><button type="button" id="simOpenApt" data-id="${esc(n.id)}">${tx('Öffnen')}</button></div>`; }
+}
+function openSim(){
+  if(S.sel) deselect();
+  $('aptPanel').hidden = true; $('acPanel').hidden = true; $('simPanel').hidden = false; $('panel').classList.remove('min');
+  $('simBackTo').textContent = S.apt ? tx('Zurück zu {c}',{c:S.apt.icao||S.apt.id}) : tx('Zurück');
+  renderSim();
+}
+function closeSim(){ $('simPanel').hidden = true; if(!S.sel) $('aptPanel').hidden = false; }
+$('simBack').onclick = closeSim;
+$('simNear').addEventListener('click', e => { const b = e.target.closest('#simOpenApt'); if(b){ closeSim(); selectApt(b.dataset.id); } });
+function setSimFollow(on){ S.simFollow = on; $('simFollow').setAttribute('aria-pressed', on); if(on && simLast) map.panTo([simLast.lat, simLast.lon]); }
+$('simFollow').onclick = () => setSimFollow(!S.simFollow);
+setInterval(pollSim, 1000);
 
 // ---------- Suche ----------
 let hits = [], hl = -1, st;
@@ -848,6 +913,7 @@ document.addEventListener('keydown', e => {
   else if(e.key==='Escape' && S.sel) deselect();
   else if((e.key==='f'||e.key==='F') && S.sel) $('followBtn').click();
   else if(e.key==='r'||e.key==='R') document.querySelector('[data-l=rain]').click();
+  else if(e.key==='m'||e.key==='M'){ if(simLast){ openSim(); setSimFollow(!S.simFollow); } else toast(tx('Kein Flugzeug aus MSFS')); }
 });
 
 // ---------- Start ----------

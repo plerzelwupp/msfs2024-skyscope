@@ -15,7 +15,7 @@
 
 Skyscope is a **hobby project** from the flight-sim community. It started as an idea to rebuild one of those round ADS-B desk displays and turned into a web app that runs in the browser, next to the sim or on a second screen.
 
-**What it has to do with MSFS 2024:** MSFS 2024 flies with real-world live weather and live traffic. Skyscope shows that same real world before and during your flight: the current METAR and TAF at your departure and destination, which runway is likely in use and how strong the crosswind is, rain cells along the route, and the real traffic around the airport. Skyscope does **not** connect to the sim and doesn't show your own aircraft; it's a separate window with real-world data.
+**What it has to do with MSFS 2024:** MSFS 2024 flies with real-world live weather and live traffic. Skyscope shows that same real world before and during your flight: the current METAR and TAF at your departure and destination, which runway is likely in use and how strong the crosswind is, rain cells along the route, and the real traffic around the airport. On Windows, Skyscope can also show **your own aircraft from MSFS 2024** among the real traffic (via SimConnect, optional, see [below](#show-your-own-aircraft-from-msfs-optional-windows)).
 
 Yes, Flightradar24, ADS-B Exchange, tar1090, Windy and many others exist, and they do more. Skyscope doesn't try to replace any of them. It's a playground that shows aircraft, weather and airports on **one** calm, uncluttered screen, with no ads, no account and no API keys.
 
@@ -32,6 +32,10 @@ The user interface is available in **English and German**. It starts in your bro
 - Layers can be toggled one by one: aircraft, airports & METAR, rain radar, night side (where it is currently night)
 - Units: kt · ft or km/h · m
 - Interface language: English or German (switch in the layer panel)
+
+**Your own aircraft from MSFS 2024 (Windows, optional)**
+- Your aircraft from the sim on the map, with trail, among the real traffic
+- Altitude, height above ground, IAS, ground speed, track, vertical rate and the nearest airport; "Follow" and key **M**
 
 **Aircraft (live)**
 - Positions every 7 seconds, smoothly extrapolated in between
@@ -132,6 +136,7 @@ These work for both options, including the ready-made program (e.g. `Skyscope-wi
 |---|---|
 | `--port 9000` | use another port instead of 8765 (also via the environment variable `SKYSCOPE_PORT`) |
 | `--no-browser` | don't open the browser automatically |
+| `--no-sim` | don't connect to Microsoft Flight Simulator (SimConnect) |
 | `--host 0.0.0.0` | make Skyscope reachable from your whole local network, e.g. for a tablet. **No password**, so only use this on your own network. |
 
 ### Good to know
@@ -139,9 +144,25 @@ These work for both options, including the ready-made program (e.g. `Skyscope-wi
 - **Don't open `public/index.html` directly by double-clicking it.** The page needs the small server, because several data sources don't allow direct browser requests (CORS). If you do it anyway, the page shows a hint.
 - If Skyscope is already running, a second start says "port is in use" and simply opens the browser.
 
+### Show your own aircraft from MSFS (optional, Windows)
+
+If Microsoft Flight Simulator 2024 (or 2020) runs on the same PC, Skyscope shows **your own aircraft** on the map: a pink aircraft labeled "MSFS" with its trail, among the real traffic. Click it (or press **M**) for altitude, height above ground, IAS, ground speed, track, vertical rate and the nearest airport; **Follow** keeps it centered. With live weather and live traffic in the sim, you see the same METAR, crosswind, rain cells and real aircraft around you that the sim reproduces.
+
+How it works: the local server reads your aircraft's position once per second through **SimConnect**, the sim's official interface. It only reads; it never changes anything in the sim. The page shows the connection state under *My aircraft* in the layer panel.
+
+**SimConnect.dll is not included**, because Microsoft's license doesn't clearly allow passing it on. Skyscope looks for it in this order:
+
+1. the environment variable `SKYSCOPE_SIMCONNECT_DLL` (path to the file or its folder)
+2. next to the program (`Skyscope-windows.exe`) or next to `server.py`
+3. in the **MSFS SDK**: `%MSFS2024_SDK%` or `%MSFS_SDK%` (set by the SDK installer), as well as `C:\MSFS 2024 SDK` and `C:\MSFS SDK`, each in the subfolder `SimConnect SDK\lib`
+
+The easiest way is to install the free MSFS 2024 SDK (in the sim: *Options → General → Developers* to enable Developer Mode, then *Help → SDK Installer*). Many sim tools also come with their own `SimConnect.dll` that you can copy next to the program. The console shows which file Skyscope uses ("MSFS: using …").
+
+If the sim isn't running, nothing changes; *My aircraft* just says "MSFS not running". Turn the connection off entirely with `--no-sim`. On macOS and Linux this layer doesn't appear.
+
 ### Enable photos (optional)
 
-planespotters.net only serves photos if every request includes a contact address. Each user enters their own: top right **Einstellungen** (Settings), or **Kontakt hinterlegen** in the aircraft panel. Save an email address or website there.
+planespotters.net only serves photos if every request includes a contact address. Each user enters their own: top right **Settings**, or **Add contact** in the aircraft panel. Save an email address or website there.
 
 The address stays stored in your own browser. It only goes to the local server, and from there in the User-Agent to planespotters.net. It is never written to the project files.
 
@@ -173,13 +194,16 @@ The airport list ships ready-made in `data/`. To get a newer snapshot from OurAi
 | Windows or your antivirus warns about the program | The ready-made program is not signed, and programs built with PyInstaller are sometimes falsely flagged. To be safe, use option B with Python; the source code is all here. |
 | No aircraft | The aircraft layer is off, or adsb.fi is briefly throttling (HTTP 429); Skyscope waits and retries. When zoomed far out, only aircraft within 250 NM of the map center are loaded. |
 | No photo | The contact address is missing (see above), or planespotters.net has no photo of that aircraft. |
-| "Keine Streckendaten" (no route data) | The route database doesn't know the callsign; common for private, cargo and special flights. |
+| "No route data" | The route database doesn't know the callsign; common for private, cargo and special flights. |
+| *My aircraft* says "SimConnect.dll missing" | Skyscope can't find the file; see "Show your own aircraft from MSFS". |
+| *My aircraft* stays at "MSFS not running" | Start a flight in the sim. Skyscope reconnects by itself every few seconds; Skyscope and the sim must run on the same PC. |
 | Old view after an update | Reload the page with `Ctrl+F5`. |
 
 ## Project layout
 
 ```
 server.py               small Python server (standard library only)
+simlink.py              connection to MSFS via SimConnect (Windows, optional)
 public/index.html       the whole web app (HTML, CSS and JavaScript in one file)
 data/airports.json      airport list (generated from OurAirports)
 data/details.json       runways and frequencies per airport
@@ -203,6 +227,7 @@ The server serves `public/` and answers requests from the page under `/api/…`.
 | `/api/apt` | `id` (ICAO, IATA or OurAirports ident) | local, with runways and frequencies | – |
 | `/api/airports` | `bbox=s,w,n,e`, `maxtype` (0 large, 1 medium, 2 small) | local | – |
 | `/api/nearest` | `lat`, `lon` | local | – |
+| `/api/sim` | – | MSFS via SimConnect (own aircraft, state `connected`, `offline`, `nodll`, `off` or `unsupported`) | live |
 | `/api/metar` | `ids` (up to 20 ICAO codes, comma-separated) | aviationweather.gov | 2 min |
 | `/api/metarbox` | `bbox=s,w,n,e` | aviationweather.gov | 5 min |
 | `/api/taf` | `ids` | aviationweather.gov | 10 min |
@@ -242,6 +267,7 @@ The credits appear at the bottom right of the map, depending on the chosen map. 
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | SIL Open Font License 1.1 | Google Fonts |
 | Python (only inside the ready-made program) | PSF License | bundled |
 | [PyInstaller](https://pyinstaller.org) (builds the ready-made program) | GPL 2.0 with an exception for the bootloader; the generated programs may be distributed freely | build time only |
+| [SimConnect](https://docs.flightsimulator.com/msfs2024/html/6_Programming_APIs/SimConnect/SimConnect_SDK.htm) (`SimConnect.dll`, only for "My aircraft") | Microsoft, part of the MSFS SDK | **not included**; loaded from your own MSFS SDK at runtime |
 
 ## Running it publicly
 
