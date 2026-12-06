@@ -68,9 +68,9 @@ The user interface is available in **English and German**. It starts in your bro
 
 | | |
 |---|---|
-| ![Airport in light theme](screenshots/02-flughafen-hell.jpg) | ![Traffic at the airport](screenshots/03-verkehr.jpg) |
-| ![TAF](screenshots/04-taf.jpg) | ![Rain radar](screenshots/05-regenradar.jpg) |
-| ![Aircraft with photo and route](screenshots/06-flugzeug.jpg) | ![Search](screenshots/01-suche.jpg) |
+| ![Airport in light theme](screenshots/en-02-airport-light.jpg) | ![Traffic at the airport](screenshots/en-03-traffic.jpg) |
+| ![TAF with rain radar](screenshots/en-04-taf.jpg) | ![Weather with rain radar](screenshots/en-05-rain-radar.jpg) |
+| ![Aircraft with photo and route](screenshots/en-06-aircraft.jpg) | ![Search](screenshots/en-01-search.jpg) |
 
 ## Installation
 
