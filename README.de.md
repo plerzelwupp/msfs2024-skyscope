@@ -33,7 +33,7 @@ Ja, es gibt Flightradar24, ADS-B Exchange, tar1090, Windy und viele andere, und 
 
 **Eigenes Flugzeug aus MSFS 2024 (Windows, optional)**
 - Dein Flugzeug aus dem Simulator auf der Karte, mit Spur, mitten im echten Verkehr
-- Höhe, Höhe über Grund, IAS, Geschwindigkeit über Grund, Kurs, Steigrate und nächster Flughafen; „Folgen“ und Taste **M**
+- Höhe, Höhe über Grund, IAS, Geschwindigkeit über Grund, Kurs, Steigrate und nächster Flughafen; „Folgen“, Taste **M** und ein pinker Flugzeug-Knopf in der Suchleiste
 
 **Flugzeuge (live)**
 - Positionen alle 7 Sekunden, dazwischen flüssig weitergerechnet
@@ -49,8 +49,8 @@ Ja, es gibt Flightradar24, ADS-B Exchange, tar1090, Windy und viele andere, und 
 - Punkte in den Farben der Flugwetterkategorie aus dem aktuellen METAR (VFR, MVFR, IFR, LIFR)
 - Suche nach Name, Stadt, IATA- oder ICAO-Code, auch mit Umlauten („köln“, „münchen“), und nach Flügen im Kartenausschnitt
 - Favoriten (★) und zuletzt benutzte Flughäfen als Schnellwahl
-- Knopf „Flughafen in meiner Nähe“ (Standort des Browsers)
-- Klick auf den Flughafennamen zentriert die Karte wieder
+- Knopf ⌖: Liste der 10 nächsten Flugplätze (auch kleine) mit Entfernung und Richtung – bei verbundenem MSFS rund um dein Flugzeug, sonst rund um den Standort des Browsers; aktualisiert sich während des Flugs
+- Klick auf den Flughafennamen (oder das Rufzeichen eines Flugzeugs) zentriert die Karte wieder
 
 **Panel zum Flughafen**
 - **Übersicht:** METAR übersetzt (Wind, Sicht, Temperatur/Taupunkt, QNH, Wolken, Wetter) plus Rohtext; Pistenliste mit Gegen- und Seitenwindanteil und hervorgehobener bester Piste; Pisten maßstäblich auf der Karte; Funkfrequenzen
@@ -224,7 +224,8 @@ Der Server liefert `public/` aus und beantwortet unter `/api/…` Anfragen der S
 | `/api/search` | `q` (Text, Code) | lokal | – |
 | `/api/apt` | `id` (ICAO, IATA oder OurAirports-Ident) | lokal, mit Pisten und Frequenzen | – |
 | `/api/airports` | `bbox=s,w,n,e`, `maxtype` (0 groß, 1 mittel, 2 klein) | lokal | – |
-| `/api/nearest` | `lat`, `lon` | lokal | – |
+| `/api/nearest` | `lat`, `lon` | lokal (nächster großer oder mittlerer Flughafen) | – |
+| `/api/nearby` | `lat`, `lon`, `n` (1–25, Standard 10) | lokal (nächste Flugplätze aller Größen, mit Entfernung `km`) | – |
 | `/api/sim` | – | MSFS über SimConnect (eigenes Flugzeug, Stand `connected`, `offline`, `nodll`, `off` oder `unsupported`) | live |
 | `/api/metar` | `ids` (bis 20 ICAO-Codes, kommagetrennt) | aviationweather.gov | 2 min |
 | `/api/metarbox` | `bbox=s,w,n,e` | aviationweather.gov | 5 min |

@@ -35,7 +35,7 @@ The user interface is available in **English and German**. It starts in your bro
 
 **Your own aircraft from MSFS 2024 (Windows, optional)**
 - Your aircraft from the sim on the map, with trail, among the real traffic
-- Altitude, height above ground, IAS, ground speed, track, vertical rate and the nearest airport; "Follow" and key **M**
+- Altitude, height above ground, IAS, ground speed, track, vertical rate and the nearest airport; "Follow", key **M** and a pink aircraft button in the search bar
 
 **Aircraft (live)**
 - Positions every 7 seconds, smoothly extrapolated in between
@@ -51,8 +51,8 @@ The user interface is available in **English and German**. It starts in your bro
 - Dots colored by flight category from the current METAR (VFR, MVFR, IFR, LIFR)
 - Search by name, city, IATA or ICAO code, including umlauts, plus flights in the visible map area
 - Favorites (★) and recently used airports as quick buttons
-- "Airport near me" button (uses the browser's location)
-- Clicking the airport name re-centers the map
+- ⌖ button: list of the 10 nearest airfields (including small ones) with distance and direction – around your MSFS aircraft while the sim is connected, otherwise around the browser's location; updates itself during the flight
+- Clicking the airport name (or the aircraft's callsign) re-centers the map
 
 **Airport panel**
 - **Overview:** decoded METAR (wind, visibility, temperature/dew point, QNH, clouds, weather) plus raw text; runway list with headwind and crosswind components, best runway highlighted; runways drawn to scale on the map; radio frequencies
@@ -226,7 +226,8 @@ The server serves `public/` and answers requests from the page under `/api/…`.
 | `/api/search` | `q` (text or code) | local | – |
 | `/api/apt` | `id` (ICAO, IATA or OurAirports ident) | local, with runways and frequencies | – |
 | `/api/airports` | `bbox=s,w,n,e`, `maxtype` (0 large, 1 medium, 2 small) | local | – |
-| `/api/nearest` | `lat`, `lon` | local | – |
+| `/api/nearest` | `lat`, `lon` | local (nearest large or medium airport) | – |
+| `/api/nearby` | `lat`, `lon`, `n` (1–25, default 10) | local (nearest airfields of all sizes, with distance `km`) | – |
 | `/api/sim` | – | MSFS via SimConnect (own aircraft, state `connected`, `offline`, `nodll`, `off` or `unsupported`) | live |
 | `/api/metar` | `ids` (up to 20 ICAO codes, comma-separated) | aviationweather.gov | 2 min |
 | `/api/metarbox` | `bbox=s,w,n,e` | aviationweather.gov | 5 min |
