@@ -43,6 +43,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 #q{flex:1;min-height:40px;border:1px solid var(--line);background:var(--solid);border-radius:10px;padding:0 12px;font-size:16px}
 .iconbtn{width:40px;padding:0;display:grid;place-items:center;flex:none}
 .iconbtn svg{width:18px;height:18px}
+.simbtn{color:#ff2d78}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chips button{min-height:30px;font-size:13px;border-radius:15px;white-space:nowrap;flex:none}
 .chips .fav::before{content:"★ ";color:var(--sel)}
@@ -188,6 +189,7 @@ td:first-child,th:first-child{text-align:left}
       <div class="brand">Sky<span>scope</span></div>
       <input id="q" placeholder="Flughafen, Stadt, Code oder Flug" aria-label="Suche" aria-controls="results">
       <button type="button" class="iconbtn" id="near" title="Flughafen in meiner Nähe" aria-label="Flughafen in meiner Nähe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button type="button" class="iconbtn simbtn" id="toSim" hidden title="Zu meinem Flugzeug (M)" aria-label="Zu meinem Flugzeug (M)"><svg viewBox="0 0 24 24"><path d="M12 1.5c.9 0 1.4 1 1.4 2.2v5.2l8.1 4.6v2.1l-8.1-2.5v5.2l2.4 1.8v1.7L12 20.6l-3.8 1.2v-1.7l2.4-1.8v-5.2l-8.1 2.5v-2.1l8.1-4.6V3.7c0-1.2.5-2.2 1.4-2.2z" fill="currentColor"/></svg></button>
     </form>
     <div class="chips" id="chips"></div>
     <div class="glass results" id="results" role="listbox"></div>
@@ -348,7 +350,7 @@ const EN = {
   'Mein Flugzeug':'My aircraft', 'nicht verbunden':'not connected', 'verbunden':'connected', 'kein Flug aktiv':'no active flight',
   'SimConnect.dll fehlt':'SimConnect.dll missing', 'MSFS nicht gestartet':'MSFS not running',
   'Zeigt dein Flugzeug aus MSFS 2020/2024 (SimConnect)':'Shows your aircraft from MSFS 2020/2024 (SimConnect)',
-  'Über Grund':'Above ground', 'Folgen (M)':'Follow (M)', 'Nächster Flughafen':'Nearest airport', 'Öffnen':'Open',
+  'Zu meinem Flugzeug (M)':'To my aircraft (M)', 'Über Grund':'Above ground', 'Folgen (M)':'Follow (M)', 'Nächster Flughafen':'Nearest airport', 'Öffnen':'Open',
   'MSFS verbunden – dein Flugzeug ist auf der Karte.':'MSFS connected – your aircraft is on the map.', 'Kein Flugzeug aus MSFS':'No aircraft from MSFS',
   // Regenradar, Ebenen, Suche, Einstellungen
   ' aktuell':' latest', 'nicht verfügbar':'unavailable', 'Flughöhe':'Altitude', ' (Skala in ft)':' (scale in ft)',
@@ -799,7 +801,7 @@ function applyLayer(k){
   if(k==='apts' && on) loadAirports();
   if(k==='rain'){ $('rainbar').classList.toggle('on', on); if(on && !frames.length) loadRain(); if(!on) stop(); }
   if(k==='night' && on) drawNight();
-  if(k==='sim'){ if(on) pollSim(); else { S.simFollow = false; $('simFollow').setAttribute('aria-pressed','false'); } }
+  if(k==='sim'){ if(on) pollSim(); else { S.simFollow = false; $('simFollow').setAttribute('aria-pressed','false'); $('toSim').hidden = true; } }
 }
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const k = b.dataset.l; S.layers[k] = !S.layers[k]; store.set('layers',S.layers); applyLayer(k); });
 Object.keys(LAY).forEach(applyLayer);
@@ -819,11 +821,11 @@ function simIcon(trk){ return L.divIcon({className:'ac simac', iconSize:[32,32],
 function simStateText(st, ac){
   return st==='connected' ? (ac ? tx('verbunden') : tx('kein Flug aktiv')) : st==='nodll' ? tx('SimConnect.dll fehlt') : st==='offline' ? tx('MSFS nicht gestartet') : tx('nicht verbunden'); }
 async function pollSim(){
-  if(!S.layers.sim) return;
+  if(!S.layers.sim){ $('toSim').hidden = true; return; }
   let j; try{ j = await api('/api/sim'); }catch{ return; }
   if(j.status==='unsupported' || j.status==='off'){ $('simLayerBtn').hidden = true; return; }
   $('simLayerBtn').hidden = false; $('simState').textContent = simStateText(j.status, j.ac);
-  const a = j.ac; simLast = a || null;
+  const a = j.ac; simLast = a || null; $('toSim').hidden = !a;
   if(a) a.dir = a.gs < 5 ? a.hdg : a.trk;  // im Stand ist der Kurs über Grund bedeutungslos
   if(!a){ if(simM){ simL.removeLayer(simM); simM = null; } if(!$('simPanel').hidden) renderSim(); return; }
   const p = [a.lat, a.lon];
@@ -858,6 +860,7 @@ $('simBack').onclick = closeSim;
 $('simNear').addEventListener('click', e => { const b = e.target.closest('#simOpenApt'); if(b){ closeSim(); selectApt(b.dataset.id); } });
 function setSimFollow(on){ S.simFollow = on; $('simFollow').setAttribute('aria-pressed', on); if(on && simLast) map.panTo([simLast.lat, simLast.lon]); }
 $('simFollow').onclick = () => setSimFollow(!S.simFollow);
+$('toSim').onclick = () => { if(!simLast) return; openSim(); flyToVisible(L.latLng(simLast.lat, simLast.lon), Math.max(map.getZoom(), 10), .6); };
 $('simHead').onclick = () => { if(simLast) flyToVisible(L.latLng(simLast.lat, simLast.lon), Math.max(map.getZoom(), 10), .6); };
 setInterval(pollSim, 1000);
 
