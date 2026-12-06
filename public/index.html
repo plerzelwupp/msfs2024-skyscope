@@ -17,6 +17,7 @@
   --vfr:#1fb25a;--mvfr:#2a7fff;--ifr:#e5383b;--lifr:#c233d6}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0b141b;--panel:#111c25ee;--solid:#111c25;--ink:#e7eef2;--mute:#93a6b2;--line:#22323e;--soft:#18252f;--acc:#4d9bff;--acc-ink:#04121f;--sh:0 8px 30px #0008}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
@@ -822,11 +823,12 @@ async function pollSim(){
   if(j.status==='unsupported' || j.status==='off'){ $('simLayerBtn').hidden = true; return; }
   $('simLayerBtn').hidden = false; $('simState').textContent = simStateText(j.status, j.ac);
   const a = j.ac; simLast = a || null;
+  if(a) a.dir = a.gs < 5 ? a.hdg : a.trk;  // im Stand ist der Kurs über Grund bedeutungslos
   if(!a){ if(simM){ simL.removeLayer(simM); simM = null; } if(!$('simPanel').hidden) renderSim(); return; }
   const p = [a.lat, a.lon];
-  if(!simM){ simM = L.marker(p,{icon:simIcon(a.trk),keyboard:false,zIndexOffset:3000}).addTo(simL);
-    simM.bindTooltip('MSFS',{permanent:true,direction:'right',offset:[14,0],className:'lbl'}); simM.on('click', openSim); simM._r = Math.round(a.trk); }
-  else{ simM.setLatLng(p); if(Math.round(a.trk)!==simM._r){ simM.setIcon(simIcon(a.trk)); simM._r = Math.round(a.trk); } }
+  if(!simM){ simM = L.marker(p,{icon:simIcon(a.dir),keyboard:false,zIndexOffset:3000}).addTo(simL);
+    simM.bindTooltip('MSFS',{permanent:true,direction:'right',offset:[14,0],className:'lbl'}); simM.on('click', openSim); simM._r = Math.round(a.dir); }
+  else{ simM.setLatLng(p); if(Math.round(a.dir)!==simM._r){ simM.setIcon(simIcon(a.dir)); simM._r = Math.round(a.dir); } }
   const last = simTrail.at(-1);
   if(!last || distNM(last[0],last[1],a.lat,a.lon) > 0.05){ simTrail.push(p); if(simTrail.length>3000) simTrail.shift(); }
   if(simLine) simLine.setLatLngs(simTrail); else simLine = L.polyline(simTrail,{color:SIMCOL,weight:3,opacity:.8,interactive:false}).addTo(simL);
@@ -839,7 +841,7 @@ function renderSim(){
   const a = simLast;
   if(!a){ $('simTitle').textContent = ''; $('simGrid').innerHTML = `<div class="k" style="grid-column:1/-1">${tx('Kein Flugzeug aus MSFS')} · ${esc($('simState').textContent)}</div>`; $('simNear').innerHTML = ''; return; }
   $('simTitle').textContent = a.title || '';
-  const cells = [[tx('Höhe'),alt(a.alt)],[tx('Über Grund'),a.gnd ? tx('Boden') : alt(Math.max(0,a.agl))],['IAS',spd(a.ias)],['GS',spd(a.gs)],[tx('Kurs'),pad3(Math.round(a.trk)%360)+'°'],[tx('Steigrate'),S.metric?fmt(a.vs*0.00508)+' m/s':fmt(a.vs)+' ft/min']];
+  const cells = [[tx('Höhe'),alt(a.alt)],[tx('Über Grund'),a.gnd ? tx('Boden') : alt(Math.max(0,a.agl))],['IAS',spd(a.ias)],['GS',spd(a.gs)],[tx('Kurs'),pad3(Math.round(a.dir)%360)+'°'],[tx('Steigrate'),S.metric?fmt(a.vs*0.00508)+' m/s':fmt(a.vs)+' ft/min']];
   $('simGrid').innerHTML = cells.map(([k,v]) => `<div><div class="k">${esc(k)}</div><div class="v" style="font-size:17px">${esc(v)}</div></div>`).join('');
   if(simNear){ const n = simNear, d = distNM(a.lat,a.lon,n.lat,n.lon), b = (Math.atan2(Math.sin((n.lon-a.lon)*rad)*Math.cos(n.lat*rad), Math.cos(a.lat*rad)*Math.sin(n.lat*rad)-Math.sin(a.lat*rad)*Math.cos(n.lat*rad)*Math.cos((n.lon-a.lon)*rad))/rad+360)%360;
     $('simNear').innerHTML = `<div class="k">${tx('Nächster Flughafen')}</div><div style="display:flex;align-items:center;gap:10px;margin-top:4px"><div style="flex:1;min-width:0"><b>${esc(n.icao||n.id)}</b> ${esc(n.name)}<div class="k">${S.metric?fmt(d*1.852)+' km':d.toFixed(d<10?1:0)+' NM'} · ${pad3(Math.round(b)%360)}°</div></div><button type="button" id="simOpenApt" data-id="${esc(n.id)}">${tx('Öffnen')}</button></div>`; }
