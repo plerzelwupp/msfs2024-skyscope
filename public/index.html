@@ -371,6 +371,7 @@ const EN = {
   'Auf Tablet/Handy im Heimnetz anzeigen':'Show on tablet/phone in my home network', 'Diese Adresse im Browser des Tablets eingeben:':'Enter this address in the tablet\'s browser:',
   'Wirkt sofort und bleibt beim nächsten Start eingeschaltet. Ohne Passwort: nur in deinem eigenen WLAN einschalten. Beim ersten Mal fragt die Windows-Firewall nach; dort „Private Netzwerke“ erlauben.':'Takes effect immediately and stays on for the next start. No password: only turn it on in your own Wi-Fi. The first time, the Windows firewall asks; allow "Private networks" there.',
   'Mit der Startoption --host eingestellt.':'Set by the start option --host.', 'Umschalten nur am PC, auf dem Skyscope läuft.':'Can only be switched on the PC running Skyscope.',
+  'Genau so eintippen, mit http:// am Anfang. Viele Browser wechseln sonst still auf https://, blenden das aus, und die Seite lädt nicht. Das Tablet muss im selben WLAN sein wie der PC, nicht im Gäste-WLAN.':'Type it exactly like this, with http:// at the start. Otherwise many browsers silently switch to https://, hide it, and the page doesn\'t load. The tablet must be on the same Wi-Fi as the PC, not on a guest network.',
   'Heimnetz eingeschaltet.':'Home network on.', 'Heimnetz ausgeschaltet.':'Home network off.',
   'Bitte eine gültige E-Mail-Adresse oder eine Webadresse mit https:// eingeben.':'Please enter a valid email address or a web address starting with https://.',
   'Gespeichert. Fotos werden geladen.':'Saved. Loading photos.', 'Kein Kontakt hinterlegt. Es werden keine Fotos geladen.':'No contact saved. No photos will be loaded.',
@@ -936,7 +937,7 @@ function openSettings(){ $('photoContact').value = store.get('photoContact','');
 // Heimnetz: zweiter Zugang für Tablet/Handy, schaltet der Server sofort um
 function showLan(c){
   $('lanBox').hidden = false; $('lanOn').checked = c.lan; $('lanOn').disabled = !c.local || c.forced;
-  $('lanUrls').innerHTML = c.lan && c.urls.length ? `<div class="k" style="margin-top:10px">${tx('Diese Adresse im Browser des Tablets eingeben:')}</div>` + c.urls.map(u => `<div class="lanurl">${esc(u)}</div>`).join('') : '';
+  $('lanUrls').innerHTML = c.lan && c.urls.length ? `<div class="k" style="margin-top:10px">${tx('Diese Adresse im Browser des Tablets eingeben:')}</div>` + c.urls.map(u => `<div class="lanurl">${esc(u)}</div>`).join('') + `<div class="k" style="margin-bottom:8px">${tx('Genau so eintippen, mit http:// am Anfang. Viele Browser wechseln sonst still auf https://, blenden das aus, und die Seite lädt nicht. Das Tablet muss im selben WLAN sein wie der PC, nicht im Gäste-WLAN.')}</div>` : '';
   $('lanHint').textContent = c.forced ? tx('Mit der Startoption --host eingestellt.') : !c.local ? tx('Umschalten nur am PC, auf dem Skyscope läuft.') : tx('Wirkt sofort und bleibt beim nächsten Start eingeschaltet. Ohne Passwort: nur in deinem eigenen WLAN einschalten. Beim ersten Mal fragt die Windows-Firewall nach; dort „Private Netzwerke“ erlauben.');
 }
 async function loadLan(){ try{ showLan(await api('/api/config')); }catch{ $('lanBox').hidden = true; } }

@@ -166,7 +166,7 @@ If the sim isn't running, nothing changes; *My aircraft* just says "MSFS not run
 Skyscope can run on a tablet or phone next to your sim, for example as a second screen. Skyscope keeps running on the PC; the tablet only opens the page.
 
 1. On the PC, open **Settings** (at the bottom of the layer panel on the right) and turn on **Show on tablet/phone in my home network**.
-2. The settings now show an address such as `http://192.168.178.49:8765`. Type it into the tablet's browser. Tablet and PC must be on the same Wi-Fi or home network.
+2. The settings now show an address such as `http://192.168.178.49:8765`. Type it into the tablet's browser **exactly like this, with `http://` at the start**. Otherwise many browsers silently switch to `https://`, hide that in the address bar, and the page doesn't load. Tablet and PC must be on the same Wi-Fi or home network, **not on a guest Wi-Fi**. Quick check: if the tablet can open your router's page (for a FRITZ!Box `http://192.168.178.1`), it's on the right network.
 3. The first time, the Windows firewall asks whether Skyscope may communicate on networks. Allow **Private networks**.
 
 The switch takes effect immediately, without a restart, and stays on for the next start (saved in `%APPDATA%\Skyscope\settings.json`). There is **no password**: anyone on your network can open the page, so only turn it on in your own network. Skyscope only accepts devices from private home-network addresses, and the switch can only be changed on the PC itself. Turn it off the same way.
@@ -208,7 +208,7 @@ The airport list ships ready-made in `data/`. To get a newer snapshot from OurAi
 | "No route data" | The route database doesn't know the callsign; common for private, cargo and special flights. |
 | *My aircraft* says "SimConnect.dll missing" | Skyscope can't find the file; see "Show your own aircraft from MSFS". |
 | *My aircraft* stays at "MSFS not running" | Start a flight in the sim. Skyscope reconnects by itself every few seconds; Skyscope and the sim must run on the same PC. |
-| The tablet doesn't open the page | Tablet and PC must be on the same network; guest Wi-Fi networks often block this. Check that the Windows firewall allows Skyscope for *Private networks* and that your network is set to *Private* in Windows. |
+| The tablet doesn't open the page | Type the address with `http://` at the start; browsers often switch to `https://` on their own and hide it. Tablet and PC must be on the same network; guest Wi-Fi networks block this. Check that the Windows firewall allows Skyscope for *Private networks* and that your network is set to *Private* in Windows. |
 | Old view after an update | Reload the page with `Ctrl+F5`. |
 
 ## Project layout

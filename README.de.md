@@ -164,7 +164,7 @@ Läuft der Simulator nicht, ändert sich nichts; *Mein Flugzeug* zeigt dann „M
 Skyscope lässt sich auf einem Tablet oder Handy neben dem Simulator anzeigen, zum Beispiel als zweiter Bildschirm. Skyscope läuft weiter auf dem PC; das Tablet öffnet nur die Seite.
 
 1. Am PC **Einstellungen** öffnen (unten in der Ebenen-Leiste rechts) und **Auf Tablet/Handy im Heimnetz anzeigen** einschalten.
-2. Die Einstellungen zeigen jetzt eine Adresse wie `http://192.168.178.49:8765`. Diese im Browser des Tablets eingeben. Tablet und PC müssen im selben WLAN bzw. Heimnetz sein.
+2. Die Einstellungen zeigen jetzt eine Adresse wie `http://192.168.178.49:8765`. Diese im Browser des Tablets eingeben, **genau so, mit `http://` am Anfang**. Sonst wechseln viele Browser still auf `https://`, blenden das in der Adresszeile aus, und die Seite lädt nicht. Tablet und PC müssen im selben WLAN bzw. Heimnetz sein, **nicht im Gäste-WLAN**. Schnelltest: Öffnet das Tablet die Seite deines Routers (bei der FRITZ!Box `http://192.168.178.1`), ist es im richtigen Netz.
 3. Beim ersten Mal fragt die Windows-Firewall, ob Skyscope in Netzwerken kommunizieren darf. **Private Netzwerke** erlauben.
 
 Der Schalter wirkt sofort ohne Neustart und bleibt beim nächsten Start eingeschaltet (gespeichert in `%APPDATA%\Skyscope\settings.json`). Es gibt **kein Passwort**: Jeder in deinem Netz kann die Seite öffnen, also nur im eigenen Netz einschalten. Skyscope nimmt nur Geräte mit privaten Heimnetz-Adressen an, und umschalten lässt sich nur am PC selbst. Ausschalten genauso.
@@ -206,7 +206,7 @@ Die Flughafenliste liegt fertig in `data/`. Für einen neuen Stand von OurAirpor
 | *Mein Flugzeug* zeigt „SimConnect.dll fehlt“ | Skyscope findet die Datei nicht; siehe „Eigenes Flugzeug aus MSFS anzeigen“. |
 | *Mein Flugzeug* bleibt bei „MSFS nicht gestartet“ | Im Simulator einen Flug starten. Skyscope verbindet sich alle paar Sekunden selbst neu; Skyscope und Simulator müssen auf demselben PC laufen. |
 | „Keine Streckendaten“ | Die Routendatenbank kennt das Rufzeichen nicht; das ist bei Privat-, Fracht- und Sonderflügen häufig. |
-| Das Tablet öffnet die Seite nicht | Tablet und PC müssen im selben Netz sein; Gäste-WLANs sperren das oft. Prüfen, ob die Windows-Firewall Skyscope für *Private Netzwerke* erlaubt und ob das Netz in Windows als *Privat* eingestellt ist. |
+| Das Tablet öffnet die Seite nicht | Adresse mit `http://` am Anfang eintippen; Browser wechseln sonst oft selbst auf `https://` und blenden das aus. Tablet und PC müssen im selben Netz sein; Gäste-WLANs sperren das. Prüfen, ob die Windows-Firewall Skyscope für *Private Netzwerke* erlaubt und ob das Netz in Windows als *Privat* eingestellt ist. |
 | Alte Ansicht nach einem Update | Seite mit `Strg+F5` neu laden. |
 
 ## Aufbau
