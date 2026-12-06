@@ -350,7 +350,7 @@ const EN = {
   'Mein Flugzeug':'My aircraft', 'nicht verbunden':'not connected', 'verbunden':'connected', 'kein Flug aktiv':'no active flight',
   'SimConnect.dll fehlt':'SimConnect.dll missing', 'MSFS nicht gestartet':'MSFS not running',
   'Zeigt dein Flugzeug aus MSFS 2020/2024 (SimConnect)':'Shows your aircraft from MSFS 2020/2024 (SimConnect)',
-  'Zu meinem Flugzeug (M)':'To my aircraft (M)', 'Über Grund':'Above ground', 'Folgen (M)':'Follow (M)', 'Nächster Flughafen':'Nearest airport', 'Öffnen':'Open',
+  'Zu meinem Flugzeug (M)':'To my aircraft (M)', 'Flughafen beim Flugzeug (MSFS)':'Airport near my aircraft (MSFS)', 'Über Grund':'Above ground', 'Folgen (M)':'Follow (M)', 'Nächster Flughafen':'Nearest airport', 'Öffnen':'Open',
   'MSFS verbunden – dein Flugzeug ist auf der Karte.':'MSFS connected – your aircraft is on the map.', 'Kein Flugzeug aus MSFS':'No aircraft from MSFS',
   // Regenradar, Ebenen, Suche, Einstellungen
   ' aktuell':' latest', 'nicht verfügbar':'unavailable', 'Flughöhe':'Altitude', ' (Skala in ft)':' (scale in ft)',
@@ -801,7 +801,7 @@ function applyLayer(k){
   if(k==='apts' && on) loadAirports();
   if(k==='rain'){ $('rainbar').classList.toggle('on', on); if(on && !frames.length) loadRain(); if(!on) stop(); }
   if(k==='night' && on) drawNight();
-  if(k==='sim'){ if(on) pollSim(); else { S.simFollow = false; $('simFollow').setAttribute('aria-pressed','false'); $('toSim').hidden = true; } }
+  if(k==='sim'){ if(on) pollSim(); else { S.simFollow = false; $('simFollow').setAttribute('aria-pressed','false'); $('toSim').hidden = true; simLast = null; setNearTitle(); } }
 }
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const k = b.dataset.l; S.layers[k] = !S.layers[k]; store.set('layers',S.layers); applyLayer(k); });
 Object.keys(LAY).forEach(applyLayer);
@@ -825,7 +825,7 @@ async function pollSim(){
   let j; try{ j = await api('/api/sim'); }catch{ return; }
   if(j.status==='unsupported' || j.status==='off'){ $('simLayerBtn').hidden = true; return; }
   $('simLayerBtn').hidden = false; $('simState').textContent = simStateText(j.status, j.ac);
-  const a = j.ac; simLast = a || null; $('toSim').hidden = !a;
+  const a = j.ac; simLast = a || null; $('toSim').hidden = !a; setNearTitle();
   if(a) a.dir = a.gs < 5 ? a.hdg : a.trk;  // im Stand ist der Kurs über Grund bedeutungslos
   if(!a){ if(simM){ simL.removeLayer(simM); simM = null; } if(!$('simPanel').hidden) renderSim(); return; }
   const p = [a.lat, a.lon];
@@ -840,6 +840,7 @@ async function pollSim(){
   if(Date.now()-simNearAt > 20000){ simNearAt = Date.now(); api(`/api/nearest?lat=${a.lat}&lon=${a.lon}`).then(n => { simNear = n; if(!$('simPanel').hidden) renderSim(); }).catch(()=>{}); }
   if(!$('simPanel').hidden) renderSim();
 }
+function setNearTitle(){ const t = tx(simLast ? 'Flughafen beim Flugzeug (MSFS)' : 'Flughafen in meiner Nähe'); if($('near').title!==t){ $('near').title = t; $('near').setAttribute('aria-label', t); } }
 function renderSim(){
   const a = simLast;
   if(!a){ $('simTitle').textContent = ''; $('simGrid').innerHTML = `<div class="k" style="grid-column:1/-1">${tx('Kein Flugzeug aus MSFS')} · ${esc($('simState').textContent)}</div>`; $('simNear').innerHTML = ''; return; }
@@ -891,6 +892,8 @@ $('sform').addEventListener('submit', e => { e.preventDefault(); if(hl>=0) pick(
 $('results').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(b) pick(+b.dataset.i); });
 document.addEventListener('click', e => { if(!e.target.closest('.search')) $('results').classList.remove('on'); });
 $('near').onclick = () => {
+  // läuft MSFS, zählt die Position des Flugzeugs im Simulator, nicht der Standort des Rechners
+  if(simLast){ api(`/api/nearest?lat=${simLast.lat}&lon=${simLast.lon}`).then(a => selectApt(a.id)).catch(e => toast(e.message)); return; }
   if(!navigator.geolocation) return toast(tx('Standort wird von diesem Browser nicht unterstützt.'));
   toast(tx('Suche Standort …'));
   navigator.geolocation.getCurrentPosition(async p => { try{ const a = await api(`/api/nearest?lat=${p.coords.latitude}&lon=${p.coords.longitude}`); selectApt(a.id); }catch(e){ toast(e.message); } },
