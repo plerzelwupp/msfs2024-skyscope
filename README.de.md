@@ -1,14 +1,21 @@
-# Skyscope
+# Skyscope for MSFS 2024
 
 ![Skyscope – Live-Flugverkehr, Wetter und Flughäfen auf einer Karte](screenshots/banner.webp)
 
-**Live-Luftlagekarte für den Schreibtisch: Flugzeuge, Flughafenwetter (METAR/TAF), Regenradar und Flughafeninfos auf einer frei zoombaren Karte, weltweit und mit kostenlosen Datenquellen.**
+**Echter Live-Flugverkehr, Flughafenwetter (METAR/TAF), Regenradar und Flughafeninfos auf einer Karte – als Begleiter für deine Flüge in MSFS 2024. Weltweit, nur mit kostenlosen Datenquellen.**
 
-**[English](README.md)** · Deutsch
+[![Latest release](https://img.shields.io/github/v/release/plerzelwupp/msfs2024-skyscope?label=download)](https://github.com/plerzelwupp/msfs2024-skyscope/releases/latest)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)
+![MSFS 2024](https://img.shields.io/badge/MSFS-2024-0b5)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+🇬🇧 **English version:** [README.md](README.md)
 
 ## Worum es geht
 
-Skyscope ist ein **Hobbyprojekt**. Angefangen hat es mit der Idee, eines dieser runden ADS-B-Displays für den Schreibtisch nachzubauen. Daraus wurde eine Web-App, die im Browser läuft.
+Skyscope ist ein **Hobbyprojekt** aus der Flugsimulations-Community. Angefangen hat es mit der Idee, eines dieser runden ADS-B-Displays für den Schreibtisch nachzubauen. Daraus wurde eine Web-App, die im Browser läuft, neben dem Simulator oder auf einem zweiten Bildschirm.
+
+**Was das mit MSFS 2024 zu tun hat:** MSFS 2024 fliegt mit echtem Live-Wetter und Live-Verkehr. Skyscope zeigt genau diese echte Welt vor und während deines Flugs: aktuelles METAR und TAF an Start- und Zielflughafen, die vermutlich aktive Piste und wie stark der Seitenwind ist, Regenzellen entlang der Strecke und den echten Verkehr rund um den Platz. Skyscope ist **nicht** mit dem Simulator verbunden und zeigt nicht dein eigenes Flugzeug; es ist ein eigenes Fenster mit Daten aus der echten Welt.
 
 Ja, es gibt Flightradar24, ADS-B Exchange, tar1090, Windy und viele andere, und die können mehr. Skyscope will keine davon ersetzen. Es ist ein Spielplatz, der Flugzeuge, Wetter und Flughafen auf **einer** ruhigen, aufgeräumten Oberfläche zeigt, ohne Werbung, ohne Konto und ohne API-Schlüssel.
 
@@ -68,7 +75,7 @@ Es gibt zwei Wege: das **fertige Programm**, für das nichts installiert werden 
 
 ### Weg A: Fertiges Programm (ohne Python)
 
-1. Auf der Seite **[Releases](https://github.com/plerzelwupp/skyscope/releases/latest)** die Datei für dein System herunterladen:
+1. Auf der Seite **[Releases](https://github.com/plerzelwupp/msfs2024-skyscope/releases/latest)** die Datei für dein System herunterladen:
 
    | System | Datei |
    |---|---|
@@ -95,7 +102,7 @@ Voraussetzung ist **Python 3.9 oder neuer**. Es braucht keine Zusatzpakete und k
 1. Python installieren von <https://www.python.org/downloads/>. Im Installer unbedingt **„Add python.exe to PATH“** anhaken.
 2. Skyscope herunterladen: auf GitHub **Code → Download ZIP** und entpacken. Oder mit Git:
    ```powershell
-   git clone https://github.com/plerzelwupp/skyscope.git
+   git clone https://github.com/plerzelwupp/msfs2024-skyscope.git
    ```
 3. Im Ordner PowerShell öffnen. Im Explorer geht das so: in die Adresszeile `powershell` tippen und Enter drücken.
 4. Starten:
@@ -107,8 +114,8 @@ Voraussetzung ist **Python 3.9 oder neuer**. Es braucht keine Zusatzpakete und k
 **macOS / Linux**
 
 ```bash
-git clone https://github.com/plerzelwupp/skyscope.git
-cd skyscope
+git clone https://github.com/plerzelwupp/msfs2024-skyscope.git
+cd msfs2024-skyscope
 python3 server.py
 ```
 
