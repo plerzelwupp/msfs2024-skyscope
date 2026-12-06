@@ -43,8 +43,11 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then BIN=dist/Skyscope.exe; else BIN=dist/Skyscope; fi
           "$BIN" --port 8799 --no-browser &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8799/ >/dev/null && break; sleep 1; done
-          curl -sf http://127.0.0.1:8799/ | grep -q Skyscope
-          curl -sf "http://127.0.0.1:8799/api/search?q=EDDF" | grep -q Frankfurt
+          # save to files first: "curl | grep -q" can fail with curl exit 23 under pipefail
+          curl -sf http://127.0.0.1:8799/ -o page.html
+          curl -sf "http://127.0.0.1:8799/api/search?q=EDDF" -o search.json
+          grep -q Skyscope page.html
+          grep -q Frankfurt search.json
           echo "Smoke test ok"
 
       - name: Package
