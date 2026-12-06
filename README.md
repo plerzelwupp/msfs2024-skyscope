@@ -19,7 +19,7 @@ Skyscope is a **hobby project** from the flight-sim community. It started as an 
 
 Yes, Flightradar24, ADS-B Exchange, tar1090, Windy and many others exist, and they do more. Skyscope doesn't try to replace any of them. It's a playground that shows aircraft, weather and airports on **one** calm, uncluttered screen, with no ads, no account and no API keys.
 
-The user interface is currently in **German**. Most of it is self-explanatory (codes, numbers, map), and translations are welcome.
+The user interface is available in **English and German**. It starts in your browser's language; switch any time under *Language* in the layer panel.
 
 **Not for navigation or flight planning.** All data comes from third parties without any guarantee and may be delayed, incomplete or wrong.
 
@@ -31,6 +31,7 @@ The user interface is currently in **German**. Most of it is self-explanatory (c
 - Light and dark theme, or automatic from the system setting; colored maps are dimmed in dark mode
 - Layers can be toggled one by one: aircraft, airports & METAR, rain radar, night side (where it is currently night)
 - Units: kt · ft or km/h · m
+- Interface language: English or German (switch in the layer panel)
 
 **Aircraft (live)**
 - Positions every 7 seconds, smoothly extrapolated in between
