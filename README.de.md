@@ -29,6 +29,7 @@ Ja, es gibt Flightradar24, ADS-B Exchange, tar1090, Windy und viele andere, und 
 - Helles und dunkles Design oder automatisch nach Systemeinstellung; farbige Karten werden im dunklen Design abgedunkelt
 - Ebenen einzeln schaltbar: Flugzeuge, Flughäfen & METAR, Regenradar, Nachtseite (wo gerade Nacht ist)
 - Einheiten umschaltbar: kt · ft oder km/h · m
+- Oberfläche auf Deutsch oder Englisch: startet in der Sprache des Browsers, umschaltbar unter *Sprache* in der Ebenen-Leiste
 
 **Flugzeuge (live)**
 - Positionen alle 7 Sekunden, dazwischen flüssig weitergerechnet

@@ -165,18 +165,18 @@ def fetch(target: str, ttl: int, contact: str = ""):
     if BLOCKED.get(host, 0) > time.time():
         if hit:
             return hit[1], hit[2]
-        return 429, json.dumps({"error": "Dienst drosselt gerade, gleich wieder"}).encode()
+        return 429, json.dumps({"error": "Service is rate limiting, try again shortly"}).encode()
     try:
         ua = f"{UA} (+{contact})" if contact else UA
         req = urllib.request.Request(target, headers={"User-Agent": ua})
         with urllib.request.urlopen(req, timeout=12) as r:
             status, body = r.status, r.read()
     except urllib.error.HTTPError as e:
-        status, body = e.code, json.dumps({"error": f"Quelle antwortet {e.code}"}).encode()
+        status, body = e.code, json.dumps({"error": f"Source answered {e.code}"}).encode()
         if e.code == 429:
             BLOCKED[host] = time.time() + 20
     except Exception as e:
-        status, body = 502, json.dumps({"error": f"Quelle nicht erreichbar: {e}"}).encode()
+        status, body = 502, json.dumps({"error": f"Source not reachable: {e}"}).encode()
     if status != 200 and hit:  # lieber etwas aeltere Daten als ein Fehler
         return hit[1], hit[2]
     if status == 204 or not body:
@@ -203,7 +203,7 @@ def fetch_route(cs):
         except (ValueError, AttributeError):
             pass
     if status == 404:
-        return 404, json.dumps({"error": "Keine Strecke"}).encode()
+        return 404, json.dumps({"error": "No route"}).encode()
     return fetch(HEXDB_V1.format(cs=cs), PROXY["route"][1])  # Ausweichweg: alte Schnittstelle
 
 
@@ -243,7 +243,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.json(search(q.get("q", "")[:60]))
             if name == "apt":
                 a = BY_CODE.get(code(q.get("id")))
-                return self.json(apt_obj(a, True)) if a else self.json({"error": "Flughafen nicht gefunden"}, 404)
+                return self.json(apt_obj(a, True)) if a else self.json({"error": "Airport not found"}, 404)
             if name == "airports":
                 s, w, n, e = (float(x) for x in q["bbox"].split(","))
                 return self.json(in_bbox(s, w, n, e, int(q.get("maxtype", 1))))
@@ -258,7 +258,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if not contact:
                     return self.json({"photos": [], "setup": True})
             if name not in PROXY:
-                return self.json({"error": "Unbekannt"}, 404)
+                return self.json({"error": "Unknown"}, 404)
             tpl, ttl = PROXY[name]
             if name in ("metar", "taf"):
                 target = tpl.format(ids=",".join(code(x, 4) for x in q["ids"].split(",")[:20]))
@@ -276,7 +276,7 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 target = tpl.format(hex=code(q.get("hex"), 6).lower())
         except (KeyError, ValueError, TypeError) as e:
-            return self.json({"error": f"Ungueltige Anfrage: {e}"}, 400)
+            return self.json({"error": f"Invalid request: {e}"}, 400)
         status, body = fetch(target, ttl, contact)
         self.raw(status, body)
 
@@ -320,21 +320,23 @@ def main():
     try:
         httpd = Server((args.host, args.port), Handler)
     except OSError:
-        print(f"Port {args.port} ist belegt - laeuft Skyscope schon? Dann einfach {url} oeffnen.")
-        print("Sonst einen anderen Port waehlen, z. B.:  --port 8766")
+        print(f"Port {args.port} is in use - is Skyscope already running? Then just open {url}.")
+        print("Otherwise choose another port, e.g.:  --port 8766")
+        print(f"(Port {args.port} ist belegt - laeuft Skyscope schon? Sonst z. B. --port 8766)")
         if not args.no_browser:
             webbrowser.open(url)
         if getattr(sys, "frozen", False):
-            input("Enter druecken zum Schliessen ...")
+            input("Press Enter to close / Enter zum Schliessen ...")
         return
-    print(f"Skyscope laeuft auf {url}  ({len(AIRPORTS)} Flughaefen geladen)")
-    print("Dieses Fenster offen lassen. Beenden: Strg+C oder Fenster schliessen.")
+    print(f"Skyscope is running at {url}  ({len(AIRPORTS)} airports loaded)")
+    print("Keep this window open. Quit: Ctrl+C or close the window.")
+    print("(Dieses Fenster offen lassen. Beenden: Strg+C oder Fenster schliessen.)")
     if not args.no_browser:
         threading.Timer(0.8, webbrowser.open, (url,)).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("Skyscope beendet.")
+        print("Skyscope stopped.")
 
 
 if __name__ == "__main__":
