@@ -374,7 +374,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const rad = Math.PI/180, pad = n => String(n).padStart(2,'0'), pad3 = n => String(n).padStart(3,'0');
-const fmt = n => Math.round(n).toLocaleString(LOC);
+const fmt = n => (Math.round(n) || 0).toLocaleString(LOC);  // || 0 vermeidet "-0"
 async function api(url, opt){ const r = await fetch(url, opt); const j = await r.json().catch(()=>null); if(!r.ok) throw new Error(j?.error || 'HTTP '+r.status); return j; }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3500); }
 function distNM(a,b,c,d){ const h = Math.sin((c-a)*rad/2)**2 + Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2; return 2*3440.065*Math.asin(Math.sqrt(h)); }
