@@ -223,7 +223,7 @@ td:first-child,th:first-child{text-align:left}
 
     <section id="simPanel" hidden>
       <button class="back" id="simBack">← <span id="simBackTo">Zurück</span></button>
-      <div class="ph"><div><h1>Mein Flugzeug</h1><div class="codes" id="simTitle"></div><div class="k">Microsoft Flight Simulator · SimConnect</div></div></div>
+      <div class="ph"><button type="button" class="ahead" id="simHead" title="Auf der Karte zentrieren"><h1>Mein Flugzeug<svg class="tgt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></h1><div class="codes" id="simTitle"></div><div class="k">Microsoft Flight Simulator · SimConnect</div></button></div>
       <div class="grid" id="simGrid" style="margin-top:14px"></div>
       <div class="box" id="simNear"></div>
       <div class="btnrow"><button id="simFollow" aria-pressed="false">Folgen (M)</button></div>
@@ -233,7 +233,7 @@ td:first-child,th:first-child{text-align:left}
       <button class="back" id="backBtn">← <span id="backTo">Zurück</span></button>
       <div class="photo" id="acPhoto">Kein Foto</div>
       <div class="credit" id="acCredit"></div>
-      <div class="ph"><div><h1 id="acCs">–</h1><div class="codes" id="acType"></div></div></div>
+      <div class="ph"><button type="button" class="ahead" id="acHead" title="Auf der Karte zentrieren"><h1><span id="acCs">–</span><svg class="tgt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></h1><div class="codes" id="acType"></div></button></div>
       <div id="acRoute"></div>
       <div class="grid" id="acGrid" style="margin-top:14px"></div>
       <div class="box"><div class="k">Höhenprofil seit Beobachtung</div><svg class="prof" id="acProf" preserveAspectRatio="none"></svg></div>
@@ -503,6 +503,7 @@ function deselect(){
   $('acPanel').hidden = true; $('aptPanel').hidden = false;
 }
 $('backBtn').onclick = deselect;
+$('acHead').onclick = () => { const a = S.ac.get(S.sel); if(a) flyToVisible(L.latLng(...pos(a)), Math.max(map.getZoom(), 9), .6); };
 $('followBtn').onclick = () => { S.follow = !S.follow; $('followBtn').setAttribute('aria-pressed', S.follow); tickPlanes(); };
 function renderAc(){
   const a = S.ac.get(S.sel); if(!a) return;
@@ -857,6 +858,7 @@ $('simBack').onclick = closeSim;
 $('simNear').addEventListener('click', e => { const b = e.target.closest('#simOpenApt'); if(b){ closeSim(); selectApt(b.dataset.id); } });
 function setSimFollow(on){ S.simFollow = on; $('simFollow').setAttribute('aria-pressed', on); if(on && simLast) map.panTo([simLast.lat, simLast.lon]); }
 $('simFollow').onclick = () => setSimFollow(!S.simFollow);
+$('simHead').onclick = () => { if(simLast) flyToVisible(L.latLng(simLast.lat, simLast.lon), Math.max(map.getZoom(), 10), .6); };
 setInterval(pollSim, 1000);
 
 // ---------- Suche ----------
