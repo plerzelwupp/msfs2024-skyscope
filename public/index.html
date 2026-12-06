@@ -144,6 +144,10 @@ td:first-child,th:first-child{text-align:left}
 .dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .dlg .row .pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .dlg .msg{min-height:20px;font-size:13px;margin-top:6px}
+.dlg .lan{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
+.dlg label.sw{display:flex;align-items:center;gap:10px;cursor:pointer}
+.dlg label.sw input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--acc);margin:0}
+.dlg .lanurl{font:600 20px/1.3 ui-monospace,Consolas,monospace;margin:8px 0 4px;user-select:all;word-break:break-all}
 .blocker{position:fixed;inset:0;z-index:2000;display:none;place-items:center;background:var(--bg);padding:24px;text-align:center}
 .blocker.on{display:grid}
 .blocker code{font-size:16px}
@@ -277,6 +281,12 @@ td:first-child,th:first-child{text-align:left}
     <div class="k">planespotters.net liefert Fotos nur, wenn jede Anfrage eine Kontaktadresse enthält. Sie wird nur in diesem Browser gespeichert und nur an planespotters.net weitergegeben. Leer lassen = keine Fotos.</div>
     <div class="msg" id="setMsg" role="status"></div>
     <div class="row"><button type="button" id="setClear">Entfernen</button><button type="button" id="setCancel">Abbrechen</button><button type="submit" class="pri">Speichern</button></div>
+    <div class="lan" id="lanBox" hidden>
+      <label class="sw"><input type="checkbox" id="lanOn"><span>Auf Tablet/Handy im Heimnetz anzeigen</span></label>
+      <div id="lanUrls"></div>
+      <div class="k" id="lanHint">Wirkt sofort und bleibt beim nächsten Start eingeschaltet. Ohne Passwort: nur in deinem eigenen WLAN einschalten. Beim ersten Mal fragt die Windows-Firewall nach; dort „Private Netzwerke“ erlauben.</div>
+      <div class="msg" id="lanMsg" role="status"></div>
+    </div>
   </form>
 </div>
 <div class="blocker" id="blocker"><div><h2>Bitte über den Server öffnen</h2><p class="mute">Die Seite braucht den kleinen Skyscope-Server. Starte im Projektordner <code>python server.py</code> und öffne dann <code>http://localhost:8765</code>.</p></div></div>
@@ -358,6 +368,10 @@ const EN = {
   'Standort wird von diesem Browser nicht unterstützt.':'This browser does not support location.', 'Suche Standort …':'Finding your location …',
   'Standort nicht freigegeben. Bitte im Browser erlauben oder Flughafen suchen.':'Location not allowed. Allow it in the browser or search for an airport.',
   'Kontakt entfernt. Es werden keine Fotos geladen.':'Contact removed. No photos will be loaded.',
+  'Auf Tablet/Handy im Heimnetz anzeigen':'Show on tablet/phone in my home network', 'Diese Adresse im Browser des Tablets eingeben:':'Enter this address in the tablet\'s browser:',
+  'Wirkt sofort und bleibt beim nächsten Start eingeschaltet. Ohne Passwort: nur in deinem eigenen WLAN einschalten. Beim ersten Mal fragt die Windows-Firewall nach; dort „Private Netzwerke“ erlauben.':'Takes effect immediately and stays on for the next start. No password: only turn it on in your own Wi-Fi. The first time, the Windows firewall asks; allow "Private networks" there.',
+  'Mit der Startoption --host eingestellt.':'Set by the start option --host.', 'Umschalten nur am PC, auf dem Skyscope läuft.':'Can only be switched on the PC running Skyscope.',
+  'Heimnetz eingeschaltet.':'Home network on.', 'Heimnetz ausgeschaltet.':'Home network off.',
   'Bitte eine gültige E-Mail-Adresse oder eine Webadresse mit https:// eingeben.':'Please enter a valid email address or a web address starting with https://.',
   'Gespeichert. Fotos werden geladen.':'Saved. Loading photos.', 'Kein Kontakt hinterlegt. Es werden keine Fotos geladen.':'No contact saved. No photos will be loaded.',
 };
@@ -918,7 +932,20 @@ $('near').onclick = () => {
 
 // ---------- Einstellungen ----------
 const validContact = v => /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(v) || /^https?:\/\/[^\s<>"']+\.[^\s<>"']+$/i.test(v);
-function openSettings(){ $('photoContact').value = store.get('photoContact',''); $('setMsg').textContent = ''; $('setModal').classList.add('on'); $('photoContact').focus(); }
+function openSettings(){ $('photoContact').value = store.get('photoContact',''); $('setMsg').textContent = ''; $('lanMsg').textContent = ''; $('setModal').classList.add('on'); $('photoContact').focus(); loadLan(); }
+// Heimnetz: zweiter Zugang für Tablet/Handy, schaltet der Server sofort um
+function showLan(c){
+  $('lanBox').hidden = false; $('lanOn').checked = c.lan; $('lanOn').disabled = !c.local || c.forced;
+  $('lanUrls').innerHTML = c.lan && c.urls.length ? `<div class="k" style="margin-top:10px">${tx('Diese Adresse im Browser des Tablets eingeben:')}</div>` + c.urls.map(u => `<div class="lanurl">${esc(u)}</div>`).join('') : '';
+  $('lanHint').textContent = c.forced ? tx('Mit der Startoption --host eingestellt.') : !c.local ? tx('Umschalten nur am PC, auf dem Skyscope läuft.') : tx('Wirkt sofort und bleibt beim nächsten Start eingeschaltet. Ohne Passwort: nur in deinem eigenen WLAN einschalten. Beim ersten Mal fragt die Windows-Firewall nach; dort „Private Netzwerke“ erlauben.');
+}
+async function loadLan(){ try{ showLan(await api('/api/config')); }catch{ $('lanBox').hidden = true; } }
+$('lanOn').onchange = async () => {
+  const on = $('lanOn').checked; $('lanOn').disabled = true; $('lanMsg').className = 'msg mute'; $('lanMsg').textContent = '';
+  try{ showLan(await api('/api/config', {method:'POST', headers:{'Content-Type':'application/json','X-Skyscope':'1'}, body:JSON.stringify({lan:on})}));
+    $('lanMsg').textContent = on ? tx('Heimnetz eingeschaltet.') : tx('Heimnetz ausgeschaltet.'); }
+  catch(e){ $('lanMsg').className = 'msg err'; $('lanMsg').textContent = e.message; loadLan(); }
+};
 function closeSettings(){ $('setModal').classList.remove('on'); }
 $('setBtn').onclick = openSettings;
 document.addEventListener('click', e => { if(e.target.closest('.openSet')) openSettings(); });

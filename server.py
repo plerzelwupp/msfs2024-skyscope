@@ -6,14 +6,17 @@
   weil diese Dienste keine direkten Browser-Abrufe (CORS) erlauben
 
 - zeigt auf Wunsch das eigene Flugzeug aus MSFS 2020/2024 (SimConnect, nur Windows, siehe simlink.py)
+- auf Wunsch (Einstellungen der Seite) auch fuer Tablet/Handy im Heimnetz erreichbar
 
 Start:  python server.py      ->  http://localhost:8765  (oeffnet den Browser selbst)
         python server.py --port 9000 --no-browser --no-sim
 """
 import argparse
 import heapq
+import ipaddress
 import json
 import re
+import socket
 import os
 import sys
 import threading
@@ -253,6 +256,8 @@ class Handler(SimpleHTTPRequestHandler):
             if name == "airports":
                 s, w, n, e = (float(x) for x in q["bbox"].split(","))
                 return self.json(in_bbox(s, w, n, e, int(q.get("maxtype", 1))))
+            if name == "config":
+                return self.json(LAN.state(self.is_local()) if LAN else {"lan": False, "urls": [], "forced": False, "local": self.is_local()})
             if name == "sim":
                 return self.json(SIM.state() if SIM else {"status": "off"})
             if name == "nearby":  # die n naechsten Flugplaetze aller Groessen, mit Entfernung
@@ -293,6 +298,35 @@ class Handler(SimpleHTTPRequestHandler):
         status, body = fetch(target, ttl, contact)
         self.raw(status, body)
 
+    def is_local(self) -> bool:
+        """Anfrage vom PC selbst (nicht vom Tablet) und an localhost gerichtet."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        return self.client_address[0] in ("127.0.0.1", "::1") and host in ("localhost", "127.0.0.1", "::1")
+
+    def do_POST(self):
+        if urllib.parse.urlparse(self.path).path != "/api/config":
+            return self.json({"error": "Unknown"}, 404)
+        # Nur vom PC aus; der eigene Kopfeintrag verhindert, dass fremde Webseiten den Schalter umlegen (CORS)
+        if not self.is_local() or self.headers.get("X-Skyscope") != "1" or not LAN:
+            return self.json({"error": "Only on the PC running Skyscope"}, 403)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(min(n, 1000)) or b"{}")
+            on = bool(body["lan"])
+        except (ValueError, KeyError, TypeError):
+            return self.json({"error": "Invalid request"}, 400)
+        if not LAN.set(on):
+            return self.json({"error": "No home network address found"}, 500)
+        c = load_conf()
+        c["lan"] = on
+        try:
+            save_conf(c)
+        except OSError:
+            pass
+        if not LAN.forced:
+            print(f"Home network: on - {', '.join(LAN.urls())}" if on else "Home network: off")
+        return self.json(LAN.state(True))
+
     def json(self, obj, status=200):
         self.raw(status, json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode())
 
@@ -323,14 +357,111 @@ class Server(ThreadingHTTPServer):
         super().handle_error(request, client_address)
 
 
+class LanServer(Server):
+    """Zugang fuers Heimnetz: nimmt nur Geraete aus privaten Adressbereichen an."""
+
+    def verify_request(self, request, client_address):
+        try:
+            a = ipaddress.ip_address(client_address[0])
+        except ValueError:
+            return False
+        return a.is_private or a.is_loopback or a.is_link_local
+
+
+# ---------- Heimnetz (Tablet/Handy) ----------
+# Gespeicherte Einstellungen des Servers, z. B. {"lan": true}. Unter Windows in %APPDATA%\Skyscope.
+CONF_FILE = Path(os.environ.get("SKYSCOPE_SETTINGS") or (
+    Path(os.environ["APPDATA"]) / "Skyscope" / "settings.json" if os.environ.get("APPDATA")
+    else Path.home() / ".config" / "skyscope" / "settings.json"))
+
+
+def load_conf() -> dict:
+    try:
+        c = json.loads(CONF_FILE.read_text(encoding="utf-8"))
+        return c if isinstance(c, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_conf(c: dict):
+    CONF_FILE.parent.mkdir(parents=True, exist_ok=True)
+    CONF_FILE.write_text(json.dumps(c, indent=2), encoding="utf-8")
+
+
+def lan_ips() -> list:
+    """Adresse dieses PCs im Heimnetz: die Netzwerkkarte der Standardroute.
+    Nur wenn es die nicht gibt, alle privaten Adressen (sonst kaemen virtuelle Karten wie Hyper-V/WSL dazu)."""
+    def ok(ip):
+        a = ipaddress.ip_address(ip)
+        return a.is_private and not a.is_loopback and not a.is_link_local
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))  # UDP-connect sendet nichts, waehlt nur die Netzwerkkarte
+        if ok(s.getsockname()[0]):
+            return [s.getsockname()[0]]
+    except OSError:
+        pass
+    finally:
+        s.close()
+    try:
+        ips = [i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)]
+    except OSError:
+        return []
+    return list(dict.fromkeys(ip for ip in ips if ok(ip)))
+
+
+class Lan:
+    """Zweiter Zugang fuer Geraete im Heimnetz, zur Laufzeit ein- und ausschaltbar."""
+
+    def __init__(self, port: int, host: str):
+        self.port = port
+        self.forced = host not in ("127.0.0.1", "localhost", "::1")  # --host gesetzt: Netz ist ohnehin offen
+        self.servers = []
+        self.lock = threading.Lock()
+
+    @property
+    def on(self) -> bool:
+        return self.forced or bool(self.servers)
+
+    def urls(self) -> list:
+        ips = lan_ips() if self.forced else [s.server_address[0] for s in self.servers]
+        return [f"http://{ip}:{self.port}" for ip in ips]
+
+    def set(self, on: bool) -> bool:
+        if self.forced:
+            return True
+        with self.lock:
+            if on and not self.servers:
+                for ip in lan_ips():
+                    try:
+                        srv = LanServer((ip, self.port), Handler)
+                    except OSError:
+                        continue
+                    threading.Thread(target=srv.serve_forever, daemon=True, name=f"lan-{ip}").start()
+                    self.servers.append(srv)
+                return bool(self.servers)
+            if not on:
+                for srv in self.servers:
+                    srv.shutdown()
+                    srv.server_close()
+                self.servers = []
+            return True
+
+    def state(self, local: bool) -> dict:
+        return {"lan": self.on, "urls": self.urls() if self.on else [], "forced": self.forced, "local": local}
+
+
+LAN: "Lan | None" = None
+
+
 def main():
     ap = argparse.ArgumentParser(description="Skyscope - Live-Luftlagekarte")
     ap.add_argument("--port", type=int, default=int(os.environ.get("SKYSCOPE_PORT", PORT)), help="Port (Standard 8765)")
-    ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 macht Skyscope im ganzen lokalen Netz erreichbar (ohne Passwort)")
+    ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 macht Skyscope im ganzen lokalen Netz erreichbar (ohne Passwort); einfacher: Schalter in den Einstellungen der Seite")
     ap.add_argument("--no-browser", action="store_true", help="Browser nicht automatisch oeffnen")
     ap.add_argument("--no-sim", action="store_true", help="keine Verbindung zum Flugsimulator (SimConnect) aufbauen")
     args = ap.parse_args()
-    global SIM
+    global SIM, LAN
     url = f"http://localhost:{args.port}"
     try:
         httpd = Server((args.host, args.port), Handler)
@@ -346,6 +477,12 @@ def main():
     print(f"Skyscope is running at {url}  ({len(AIRPORTS)} airports loaded)")
     print("Keep this window open. Quit: Ctrl+C or close the window.")
     print("(Dieses Fenster offen lassen. Beenden: Strg+C oder Fenster schliessen.)")
+    LAN = Lan(args.port, args.host)
+    if LAN.forced or load_conf().get("lan"):
+        if LAN.set(True):
+            print(f"Home network / Heimnetz: {', '.join(LAN.urls())}  (tablet/phone; switch off in Settings)")
+        else:
+            print("Home network: no network address found / keine Netzwerkadresse gefunden")
     if not args.no_sim:
         SIM = SimLink()
         if SIM.status != "unsupported" and not SIM.demo:

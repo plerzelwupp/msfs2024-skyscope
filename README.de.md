@@ -65,6 +65,7 @@ Ja, es gibt Flightradar24, ADS-B Exchange, tar1090, Windy und viele andere, und 
 - Tastenkürzel: `/` Suche · `Esc` schließen · `F` Flugzeug folgen · `R` Regenradar an/aus
 - Alle Einstellungen bleiben im Browser gespeichert (localStorage), es gibt kein Konto
 - Auch auf dem Tablet und Handy bedienbar; das Panel klappt dann nach unten
+- Ein Schalter in den Einstellungen macht Skyscope auf Tablet oder Handy im Heimnetz verfügbar, z. B. als zweiten Bildschirm neben dem Simulator
 
 ## Screenshots
 
@@ -135,7 +136,7 @@ Die Optionen gelten für beide Wege, also auch für das fertige Programm (zum Be
 | `--port 9000` | anderer Port statt 8765 (auch über die Umgebungsvariable `SKYSCOPE_PORT`) |
 | `--no-browser` | Browser nicht automatisch öffnen |
 | `--no-sim` | keine Verbindung zum Microsoft Flight Simulator (SimConnect) |
-| `--host 0.0.0.0` | Skyscope im ganzen lokalen Netz erreichbar machen, zum Beispiel für ein Tablet. **Ohne Passwort**, also nur im eigenen Netz verwenden. |
+| `--host 0.0.0.0` | Skyscope im ganzen lokalen Netz erreichbar machen. **Ohne Passwort**, also nur im eigenen Netz verwenden. Für ein Tablet geht es einfacher mit dem Schalter in den Einstellungen (siehe [unten](#auf-tablet-oder-handy-anzeigen-heimnetz)); der funktioniert auch mit dem fertigen Programm. |
 
 ### Wichtig
 
@@ -157,6 +158,16 @@ So funktioniert es: Der lokale Server liest einmal pro Sekunde die Position übe
 Am einfachsten ist das kostenlose MSFS-2024-SDK (im Simulator unter *Optionen → Allgemein → Entwickler* den Entwicklermodus einschalten, dann *Hilfe → SDK Installer*). Viele Simulator-Tools bringen außerdem eine eigene `SimConnect.dll` mit, die man neben das Programm kopieren kann. Welche Datei Skyscope verwendet, steht im Konsolenfenster („MSFS: using …“).
 
 Läuft der Simulator nicht, ändert sich nichts; *Mein Flugzeug* zeigt dann „MSFS nicht gestartet“. Ganz abschalten lässt sich die Verbindung mit `--no-sim`. Unter macOS und Linux erscheint die Ebene nicht.
+
+### Auf Tablet oder Handy anzeigen (Heimnetz)
+
+Skyscope lässt sich auf einem Tablet oder Handy neben dem Simulator anzeigen, zum Beispiel als zweiter Bildschirm. Skyscope läuft weiter auf dem PC; das Tablet öffnet nur die Seite.
+
+1. Am PC **Einstellungen** öffnen (unten in der Ebenen-Leiste rechts) und **Auf Tablet/Handy im Heimnetz anzeigen** einschalten.
+2. Die Einstellungen zeigen jetzt eine Adresse wie `http://192.168.178.49:8765`. Diese im Browser des Tablets eingeben. Tablet und PC müssen im selben WLAN bzw. Heimnetz sein.
+3. Beim ersten Mal fragt die Windows-Firewall, ob Skyscope in Netzwerken kommunizieren darf. **Private Netzwerke** erlauben.
+
+Der Schalter wirkt sofort ohne Neustart und bleibt beim nächsten Start eingeschaltet (gespeichert in `%APPDATA%\Skyscope\settings.json`). Es gibt **kein Passwort**: Jeder in deinem Netz kann die Seite öffnen, also nur im eigenen Netz einschalten. Skyscope nimmt nur Geräte mit privaten Heimnetz-Adressen an, und umschalten lässt sich nur am PC selbst. Ausschalten genauso.
 
 ### Fotos aktivieren (optional)
 
@@ -195,6 +206,7 @@ Die Flughafenliste liegt fertig in `data/`. Für einen neuen Stand von OurAirpor
 | *Mein Flugzeug* zeigt „SimConnect.dll fehlt“ | Skyscope findet die Datei nicht; siehe „Eigenes Flugzeug aus MSFS anzeigen“. |
 | *Mein Flugzeug* bleibt bei „MSFS nicht gestartet“ | Im Simulator einen Flug starten. Skyscope verbindet sich alle paar Sekunden selbst neu; Skyscope und Simulator müssen auf demselben PC laufen. |
 | „Keine Streckendaten“ | Die Routendatenbank kennt das Rufzeichen nicht; das ist bei Privat-, Fracht- und Sonderflügen häufig. |
+| Das Tablet öffnet die Seite nicht | Tablet und PC müssen im selben Netz sein; Gäste-WLANs sperren das oft. Prüfen, ob die Windows-Firewall Skyscope für *Private Netzwerke* erlaubt und ob das Netz in Windows als *Privat* eingestellt ist. |
 | Alte Ansicht nach einem Update | Seite mit `Strg+F5` neu laden. |
 
 ## Aufbau
@@ -226,6 +238,7 @@ Der Server liefert `public/` aus und beantwortet unter `/api/…` Anfragen der S
 | `/api/airports` | `bbox=s,w,n,e`, `maxtype` (0 groß, 1 mittel, 2 klein) | lokal | – |
 | `/api/nearest` | `lat`, `lon` | lokal (nächster großer oder mittlerer Flughafen) | – |
 | `/api/nearby` | `lat`, `lon`, `n` (1–25, Standard 10) | lokal (nächste Flugplätze aller Größen, mit Entfernung `km`) | – |
+| `/api/config` | GET; POST `{"lan": true/false}` nur vom PC selbst | Heimnetz-Schalter: Stand und Adressen | – |
 | `/api/sim` | – | MSFS über SimConnect (eigenes Flugzeug, Stand `connected`, `offline`, `nodll`, `off` oder `unsupported`) | live |
 | `/api/metar` | `ids` (bis 20 ICAO-Codes, kommagetrennt) | aviationweather.gov | 2 min |
 | `/api/metarbox` | `bbox=s,w,n,e` | aviationweather.gov | 5 min |

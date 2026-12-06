@@ -67,6 +67,7 @@ The user interface is available in **English and German**. It starts in your bro
 - Keyboard: `/` search · `Esc` close · `F` follow aircraft · `R` rain radar on/off
 - All settings are stored in the browser (localStorage); there is no account
 - Works on tablets and phones too; the panel moves to the bottom
+- One switch in the settings makes Skyscope available on a tablet or phone in your home network, e.g. as a second screen next to the sim
 
 ## Screenshots
 
@@ -137,7 +138,7 @@ These work for both options, including the ready-made program (e.g. `Skyscope-wi
 | `--port 9000` | use another port instead of 8765 (also via the environment variable `SKYSCOPE_PORT`) |
 | `--no-browser` | don't open the browser automatically |
 | `--no-sim` | don't connect to Microsoft Flight Simulator (SimConnect) |
-| `--host 0.0.0.0` | make Skyscope reachable from your whole local network, e.g. for a tablet. **No password**, so only use this on your own network. |
+| `--host 0.0.0.0` | make Skyscope reachable from your whole local network. **No password**, so only use this on your own network. For a tablet, the switch in the settings is easier (see [below](#show-it-on-a-tablet-or-phone-home-network)); it also works with the ready-made program. |
 
 ### Good to know
 
@@ -159,6 +160,16 @@ How it works: the local server reads your aircraft's position once per second th
 The easiest way is to install the free MSFS 2024 SDK (in the sim: *Options → General → Developers* to enable Developer Mode, then *Help → SDK Installer*). Many sim tools also come with their own `SimConnect.dll` that you can copy next to the program. The console shows which file Skyscope uses ("MSFS: using …").
 
 If the sim isn't running, nothing changes; *My aircraft* just says "MSFS not running". Turn the connection off entirely with `--no-sim`. On macOS and Linux this layer doesn't appear.
+
+### Show it on a tablet or phone (home network)
+
+Skyscope can run on a tablet or phone next to your sim, for example as a second screen. Skyscope keeps running on the PC; the tablet only opens the page.
+
+1. On the PC, open **Settings** (at the bottom of the layer panel on the right) and turn on **Show on tablet/phone in my home network**.
+2. The settings now show an address such as `http://192.168.178.49:8765`. Type it into the tablet's browser. Tablet and PC must be on the same Wi-Fi or home network.
+3. The first time, the Windows firewall asks whether Skyscope may communicate on networks. Allow **Private networks**.
+
+The switch takes effect immediately, without a restart, and stays on for the next start (saved in `%APPDATA%\Skyscope\settings.json`). There is **no password**: anyone on your network can open the page, so only turn it on in your own network. Skyscope only accepts devices from private home-network addresses, and the switch can only be changed on the PC itself. Turn it off the same way.
 
 ### Enable photos (optional)
 
@@ -197,6 +208,7 @@ The airport list ships ready-made in `data/`. To get a newer snapshot from OurAi
 | "No route data" | The route database doesn't know the callsign; common for private, cargo and special flights. |
 | *My aircraft* says "SimConnect.dll missing" | Skyscope can't find the file; see "Show your own aircraft from MSFS". |
 | *My aircraft* stays at "MSFS not running" | Start a flight in the sim. Skyscope reconnects by itself every few seconds; Skyscope and the sim must run on the same PC. |
+| The tablet doesn't open the page | Tablet and PC must be on the same network; guest Wi-Fi networks often block this. Check that the Windows firewall allows Skyscope for *Private networks* and that your network is set to *Private* in Windows. |
 | Old view after an update | Reload the page with `Ctrl+F5`. |
 
 ## Project layout
@@ -228,6 +240,7 @@ The server serves `public/` and answers requests from the page under `/api/…`.
 | `/api/airports` | `bbox=s,w,n,e`, `maxtype` (0 large, 1 medium, 2 small) | local | – |
 | `/api/nearest` | `lat`, `lon` | local (nearest large or medium airport) | – |
 | `/api/nearby` | `lat`, `lon`, `n` (1–25, default 10) | local (nearest airfields of all sizes, with distance `km`) | – |
+| `/api/config` | GET; POST `{"lan": true/false}` only from the PC itself | home-network switch: state and addresses | – |
 | `/api/sim` | – | MSFS via SimConnect (own aircraft, state `connected`, `offline`, `nodll`, `off` or `unsupported`) | live |
 | `/api/metar` | `ids` (up to 20 ICAO codes, comma-separated) | aviationweather.gov | 2 min |
 | `/api/metarbox` | `bbox=s,w,n,e` | aviationweather.gov | 5 min |
