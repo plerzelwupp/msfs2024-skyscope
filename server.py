@@ -11,6 +11,7 @@ Start:  python server.py      ->  http://localhost:8765  (oeffnet den Browser se
         python server.py --port 9000 --no-browser --no-sim
 """
 import argparse
+import heapq
 import json
 import re
 import os
@@ -254,6 +255,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.json(in_bbox(s, w, n, e, int(q.get("maxtype", 1))))
             if name == "sim":
                 return self.json(SIM.state() if SIM else {"status": "off"})
+            if name == "nearby":  # die n naechsten Flugplaetze aller Groessen, mit Entfernung
+                lat, lon = float(q["lat"]), float(q["lon"])
+                n = max(1, min(25, int(q.get("n", 10))))
+                near = heapq.nsmallest(n, AIRPORTS, key=lambda a: dist_km(lat, lon, a[7], a[8]))
+                return self.json([dict(apt_obj(a), km=round(dist_km(lat, lon, a[7], a[8]), 2)) for a in near])
             if name == "nearest":
                 lat, lon = float(q["lat"]), float(q["lon"])
                 best = min((a for a in AIRPORTS if a[6] <= 1), key=lambda a: dist_km(lat, lon, a[7], a[8]))

@@ -49,9 +49,9 @@ h1,h2,h3{margin:0;line-height:1.15}
 .chips .fav::before{content:"★ ";color:var(--sel)}
 .results{position:absolute;left:0;right:0;top:calc(100% + 6px);padding:6px;display:none;max-height:60vh;overflow:auto;z-index:2;background:var(--solid)}
 .results.on{display:block}
-.results button{display:grid;grid-template-columns:54px minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:10px;min-height:0}
+.results button{display:grid;grid-template-columns:70px minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:10px;min-height:0}
 .results button:hover,.results button.hl{background:var(--soft)}
-.results .code{font-weight:700;grid-row:span 2;align-self:center;font-variant-numeric:tabular-nums}
+.results .code{font-weight:700;grid-row:span 2;align-self:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .results .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel{overflow:auto;padding:16px;min-height:0}
 .ph{display:flex;gap:10px;align-items:flex-start}
@@ -188,7 +188,7 @@ td:first-child,th:first-child{text-align:left}
     <form class="srow" id="sform" role="search" autocomplete="off">
       <div class="brand">Sky<span>scope</span></div>
       <input id="q" placeholder="Flughafen, Stadt, Code oder Flug" aria-label="Suche" aria-controls="results">
-      <button type="button" class="iconbtn" id="near" title="Flughafen in meiner Nähe" aria-label="Flughafen in meiner Nähe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button type="button" class="iconbtn" id="near" title="Nächste Flugplätze bei dir" aria-label="Nächste Flugplätze bei dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <button type="button" class="iconbtn simbtn" id="toSim" hidden title="Zu meinem Flugzeug (M)" aria-label="Zu meinem Flugzeug (M)"><svg viewBox="0 0 24 24"><path d="M12 1.5c.9 0 1.4 1 1.4 2.2v5.2l8.1 4.6v2.1l-8.1-2.5v5.2l2.4 1.8v1.7L12 20.6l-3.8 1.2v-1.7l2.4-1.8v-5.2l-8.1 2.5v-2.1l8.1-4.6V3.7c0-1.2.5-2.2 1.4-2.2z" fill="currentColor"/></svg></button>
     </form>
     <div class="chips" id="chips"></div>
@@ -350,7 +350,7 @@ const EN = {
   'Mein Flugzeug':'My aircraft', 'nicht verbunden':'not connected', 'verbunden':'connected', 'kein Flug aktiv':'no active flight',
   'SimConnect.dll fehlt':'SimConnect.dll missing', 'MSFS nicht gestartet':'MSFS not running',
   'Zeigt dein Flugzeug aus MSFS 2020/2024 (SimConnect)':'Shows your aircraft from MSFS 2020/2024 (SimConnect)',
-  'Zu meinem Flugzeug (M)':'To my aircraft (M)', 'Flughafen beim Flugzeug (MSFS)':'Airport near my aircraft (MSFS)', 'Über Grund':'Above ground', 'Folgen (M)':'Follow (M)', 'Nächster Flughafen':'Nearest airport', 'Öffnen':'Open',
+  'Zu meinem Flugzeug (M)':'To my aircraft (M)', 'Nächste Flugplätze beim Flugzeug (MSFS)':'Nearest airfields to my aircraft (MSFS)', 'Nächste Flugplätze bei dir':'Nearest airfields to you', 'Über Grund':'Above ground', 'Folgen (M)':'Follow (M)', 'Nächster Flughafen':'Nearest airport', 'Öffnen':'Open',
   'MSFS verbunden – dein Flugzeug ist auf der Karte.':'MSFS connected – your aircraft is on the map.', 'Kein Flugzeug aus MSFS':'No aircraft from MSFS',
   // Regenradar, Ebenen, Suche, Einstellungen
   ' aktuell':' latest', 'nicht verfügbar':'unavailable', 'Flughöhe':'Altitude', ' (Skala in ft)':' (scale in ft)',
@@ -839,8 +839,9 @@ async function pollSim(){
   else if(S.simFollow) map.panTo(p,{animate:false});
   if(Date.now()-simNearAt > 20000){ simNearAt = Date.now(); api(`/api/nearest?lat=${a.lat}&lon=${a.lon}`).then(n => { simNear = n; if(!$('simPanel').hidden) renderSim(); }).catch(()=>{}); }
   if(!$('simPanel').hidden) renderSim();
+  if(nearMode && Date.now()-nearAt > 5000 && $('results').classList.contains('on')) showNearby(true);
 }
-function setNearTitle(){ const t = tx(simLast ? 'Flughafen beim Flugzeug (MSFS)' : 'Flughafen in meiner Nähe'); if($('near').title!==t){ $('near').title = t; $('near').setAttribute('aria-label', t); } }
+function setNearTitle(){ const t = tx(simLast ? 'Nächste Flugplätze beim Flugzeug (MSFS)' : 'Nächste Flugplätze bei dir'); if($('near').title!==t){ $('near').title = t; $('near').setAttribute('aria-label', t); } }
 function renderSim(){
   const a = simLast;
   if(!a){ $('simTitle').textContent = ''; $('simGrid').innerHTML = `<div class="k" style="grid-column:1/-1">${tx('Kein Flugzeug aus MSFS')} · ${esc($('simState').textContent)}</div>`; $('simNear').innerHTML = ''; return; }
@@ -868,6 +869,7 @@ setInterval(pollSim, 1000);
 // ---------- Suche ----------
 let hits = [], hl = -1, st;
 async function doSearch(){
+  nearMode = false;
   const q = $('q').value.trim(); if(!q){ $('results').classList.remove('on'); return; }
   const up = q.toUpperCase().replace(/\s/g,'');
   const planes = [...S.ac.values()].filter(a => cs(a).toUpperCase().startsWith(up) || (a.r||'').replace('-','').toUpperCase().startsWith(up.replace('-',''))).slice(0,4);
@@ -891,12 +893,26 @@ $('q').addEventListener('keydown', e => {
 $('sform').addEventListener('submit', e => { e.preventDefault(); if(hl>=0) pick(hl); });
 $('results').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(b) pick(+b.dataset.i); });
 document.addEventListener('click', e => { if(!e.target.closest('.search')) $('results').classList.remove('on'); });
+// Liste der nächsten Flugplätze: beim MSFS-Flugzeug, sonst beim Standort des Browsers
+let nearMode = false, nearAt = 0, nearPos = null;
+const bearing = (a,b,c,d) => (Math.atan2(Math.sin((d-b)*rad)*Math.cos(c*rad), Math.cos(a*rad)*Math.sin(c*rad)-Math.sin(a*rad)*Math.cos(c*rad)*Math.cos((d-b)*rad))/rad+360)%360;
+async function showNearby(refresh){
+  const pos = simLast ? [simLast.lat, simLast.lon, 'sim'] : nearPos; if(!pos) return;
+  let list; try{ list = await api(`/api/nearby?lat=${pos[0].toFixed(4)}&lon=${pos[1].toFixed(4)}&n=10`); }catch(e){ if(!refresh) toast(e.message); return; }
+  if(refresh && !(nearMode && $('results').classList.contains('on'))) return;
+  const keep = refresh ? hits[hl]?.a?.id : null;
+  hits = list.map(a => ({kind:'apt', a})); hl = Math.max(0, hits.findIndex(h => h.a.id===keep));
+  $('results').innerHTML = `<div class="k" style="padding:4px 8px 6px">${tx(pos[2]==='sim' ? 'Nächste Flugplätze beim Flugzeug (MSFS)' : 'Nächste Flugplätze bei dir')}</div>` +
+    hits.map((h,i) => { const a = h.a, nm = a.km/1.852, d = S.metric ? fmt(a.km)+' km' : nm.toFixed(nm<10?1:0)+' NM';
+      return `<button role="option" data-i="${i}"><span class="code">${esc(a.icao||a.id)}</span><span class="nm">${esc(a.name)}</span><span class="k">${esc(d)} · ${pad3(Math.round(bearing(pos[0],pos[1],a.lat,a.lon))%360)}° · ${esc([a.iata, a.city].filter(Boolean).join(' · '))}</span></button>`; }).join('');
+  $('results').classList.add('on'); nearMode = true; nearAt = Date.now(); markHl();
+}
 $('near').onclick = () => {
-  // läuft MSFS, zählt die Position des Flugzeugs im Simulator, nicht der Standort des Rechners
-  if(simLast){ api(`/api/nearest?lat=${simLast.lat}&lon=${simLast.lon}`).then(a => selectApt(a.id)).catch(e => toast(e.message)); return; }
+  if($('results').classList.contains('on') && nearMode){ $('results').classList.remove('on'); nearMode = false; return; }  // zweiter Klick schließt die Liste
+  if(simLast) return showNearby();
   if(!navigator.geolocation) return toast(tx('Standort wird von diesem Browser nicht unterstützt.'));
   toast(tx('Suche Standort …'));
-  navigator.geolocation.getCurrentPosition(async p => { try{ const a = await api(`/api/nearest?lat=${p.coords.latitude}&lon=${p.coords.longitude}`); selectApt(a.id); }catch(e){ toast(e.message); } },
+  navigator.geolocation.getCurrentPosition(p => { nearPos = [p.coords.latitude, p.coords.longitude, 'me']; showNearby(); },
     () => toast(tx('Standort nicht freigegeben. Bitte im Browser erlauben oder Flughafen suchen.')), {timeout:10000});
 };
 
